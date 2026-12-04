@@ -1,0 +1,26 @@
+{
+  "name": "citymorphics",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ngageoint/geopackage": "^4.2.6",
+    "leaflet": "^1.9.4",
+    "polygon-clipping": "^0.15.7",
+    "proj4": "^2.15.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.16",
+    "vite": "^6.1.0",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,48 @@
+# CityMorphics 2.0 — urban planning intelligence workspace
+
+A browser-based urban planning workspace for exploring urban form, comparing study areas, and discovering open geospatial data. Version 2.0 refreshes the workspace UI and introduces a single source catalogue with clear coverage, date, resolution, access, licensing, integration status, and limitations for each listed dataset.
+
+## Technology decisions
+
+- **Vite + React**: small, fast local web app with a clear component entry point.
+- **Leaflet + OpenStreetMap/CARTO basemap**: familiar interactive web map; internet is needed for map tiles.
+- **GeoJSON**: native browser parsing.
+- **GeoPackage**: browser-side reading through `@ngageoint/geopackage`; vector feature tables are imported as a single layer. This is supported in the MVP, not deferred.
+- **Analysis**: pure JavaScript modules, separated from the UI; outputs are stored as `kind: result`, while imported files are `kind: user`.
+- **Session storage model**: files stay in browser memory and are not uploaded to a server. Persistence/authentication are out of scope.
+
+## MVP scope
+
+Included: map centered on Kızılay, an editable real-world study window, GeoJSON and GeoPackage vector import, layer visibility/removal, platform and user data separated from analysis outputs, polygon study area drawing (maximum 20 corners and 25 km²), on-demand Microsoft building footprint retrieval, building count and density per km², clipped building footprint coverage ratio, named study areas with six-axis comparative profiles, on-demand WorldPop population and age estimates, TÜİK neighborhood population with choropleth mapping (Ankara districts), OpenStreetMap roads, selected services, transit stops and mapped route geometry for areas up to 5 km², Copernicus Imperviousness Density 2024 WMS overlay and an on-demand Impervious Built-Up 2024 layer, Open-Meteo/CAMS air-quality model estimate without an API key, project snapshots, GeoJSON export, and CSV indicator summary. The interface distinguishes connectors available in the app from official catalogue links and planned integrations; it avoids presenting unconnected sources as live map data.
+
+Still in the catalog roadmap: zonal raster statistics for Copernicus, Copernicus Tree Cover Density map connector, automated Urban Atlas vector loading, an authoritative GTFS feed with schedules (Ankara feed not yet verified), and ABB planning/emergency service imports (service endpoints and reuse terms need checking). These are not shown as connected data yet.
+
+Building Density counts features carrying a non-empty `building` property that intersects the drawn study-area boundary. Building Coverage Ratio clips polygon footprints to the study area and divides their summed area by the study-area area; overlapping footprint features may be counted more than once. Both calculations assume WGS84 longitude/latitude and use spherical area approximations. For projected GeoPackages, convert to WGS84 before importing.
+
+Microsoft Global ML Building Footprints is queried by the study-area LOD 9 quadkeys for Turkey. The selected gzip GeoJSONL tiles are downloaded and clipped to the area. The Vite development server proxies requests through `/microsoft-data` to avoid browser cross-origin blocking. The dataset is licensed under CDLA Permissive 2.0; coverage and imagery vintage vary by location.
+
+OpenStreetMap context and transit are requested by bounding box through two Overpass endpoints, with a 5 km² limit and a 12,000-element cap. Transit results include mapped stops and route-relation member geometries; they are not a GTFS timetable or a guarantee of complete route coverage. Coverage varies and OSM attribution must remain visible. Copernicus Imperviousness Density 2024 and Impervious Built-Up 2024 are WMS overlays above the OSM basemap; they do not replace it and currently do not calculate pixel statistics for the selected polygon. Tree Cover Density and Urban Atlas 2021 are listed with official product links but their interactive map connectors are not yet implemented. The air-quality catalog uses the no-key Open-Meteo Air Quality API backed by CAMS. It is a model estimate at one grid cell near the area centre (roughly 11 km over Europe), not a physical monitoring station or a block-level measurement. Attribution is required. OpenAQ station readings remain a possible follow-up connector and require a personal API key.
+
+Terrain analysis queries the Open-Meteo Elevation API, based on Copernicus DEM GLO-90 at 90 m. The prototype targets 90 m spacing and places at most 2,500 adaptive sample cells inside the selected boundary, clips cells to the boundary, and estimates slope/aspect/hillshade from neighboring sample elevations. Treat these as neighborhood-scale indicators; they are not parcel-grade terrain measurements. The API supports up to 100 coordinates per request and requires attribution to Open-Meteo and Copernicus. The free endpoint is for non-commercial use; review current provider terms before any commercial deployment.
+
+## Open-source license
+
+The CityMorphics application code is released under the MIT License in `LICENSE`. External datasets, map tiles, fonts, APIs, and dependencies keep their own licenses and attribution requirements; the MIT license does not relicense third-party data. Source-specific terms and caveats are shown in the in-app catalogue.
+
+Contributions, issue reports, and pull requests are welcome. The repository workflow runs the source tests and a production build for each push and pull request.
+
+Neighborhood population totals are from TÜİK ADNKS 2025; the matching neighborhood polygons and service are supplied by Topografya and derived from OpenStreetMap, so boundaries are approximate and not official. Age and income are not published in this neighborhood dataset. The Vite development proxy fetches these data from GitHub raw; restart the development server after changing proxy configuration.
+
+## Run locally
+
+1. Install Node.js 20 or later.
+2. Run `npm install` in this directory.
+3. Run `npm run dev` and open the local URL Vite prints.
+4. Run `npm test` for the source-module checks, and `npm run build` to create the production bundle.
+
+On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution policy blocks the npm PowerShell wrapper.
+
+Internet is needed to load map tiles and reach data providers. The source connectors use Vite development proxies while running locally; a public deployment needs an equivalent server-side proxy or compatible production endpoints. Restart the dev server once after updating `vite.config.js`. Imported data and calculations remain in the current browser session.
+
+
+WorldPop Global2 R2025A provides modeled population counts by age and sex at about 100 m resolution for 2015–2030. CityMorphics requests the 2025 age-sex profile for the current study polygon, then summarizes population density, ages 0–19, and ages 65+. These are model estimates, not official neighborhood census counts. The study-area geometry is sent to WorldPop only when the user requests estimates. Data is available under CC BY 4.0; attribution: WorldPop, University of Southampton, DOI 10.5258/SOTON/WP00841. The Vite development proxy uses `/worldpop` to reach the API.
