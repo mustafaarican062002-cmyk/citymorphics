@@ -23,7 +23,10 @@ Microsoft Global ML Building Footprints is queried by the study-area LOD 9 quadk
 
 OpenStreetMap context and transit are requested by bounding box through two Overpass endpoints, with a 5 km² limit and a 12,000-element cap. Transit results include mapped stops and route-relation member geometries; they are not a GTFS timetable or a guarantee of complete route coverage. Coverage varies and OSM attribution must remain visible. Copernicus Imperviousness Density 2024 and Impervious Built-Up 2024 are WMS overlays above the OSM basemap; they do not replace it and currently do not calculate pixel statistics for the selected polygon. Tree Cover Density and Urban Atlas 2021 are listed with official product links but their interactive map connectors are not yet implemented. The air-quality catalog uses the no-key Open-Meteo Air Quality API backed by CAMS. It is a model estimate at one grid cell near the area centre (roughly 11 km over Europe), not a physical monitoring station or a block-level measurement. Attribution is required. OpenAQ station readings remain a possible follow-up connector and require a personal API key.
 
+<img width="1903" height="693" alt="BuildingFootprints" src="https://github.com/user-attachments/assets/45e73bac-6610-469b-bbb3-01c21410a890" />
+
 Terrain analysis queries the Open-Meteo Elevation API, based on Copernicus DEM GLO-90 at 90 m. The prototype targets 90 m spacing and places at most 2,500 adaptive sample cells inside the selected boundary, clips cells to the boundary, and estimates slope/aspect/hillshade from neighboring sample elevations. Treat these as neighborhood-scale indicators; they are not parcel-grade terrain measurements. The API supports up to 100 coordinates per request and requires attribution to Open-Meteo and Copernicus. The free endpoint is for non-commercial use; review current provider terms before any commercial deployment.
+<img width="1906" height="825" alt="BuildingFootprints2" src="https://github.com/user-attachments/assets/5a9dd05e-22a6-4197-9a84-64222fcf5363" />
 
 ## Open-source license
 
@@ -32,6 +35,7 @@ The CityMorphics application code is released under the MIT License in `LICENSE`
 Contributions, issue reports, and pull requests are welcome. The repository workflow runs the source tests and a production build for each push and pull request.
 
 Neighborhood population totals are from TÜİK ADNKS 2025; the matching neighborhood polygons and service are supplied by Topografya and derived from OpenStreetMap, so boundaries are approximate and not official. Age and income are not published in this neighborhood dataset. The Vite development proxy fetches these data from GitHub raw; restart the development server after changing proxy configuration.
+<img width="1900" height="840" alt="People1" src="https://github.com/user-attachments/assets/187d709f-a85f-40ed-b539-fe1dfaf49d33" />
 
 ## Run locally
 
@@ -39,13 +43,21 @@ Neighborhood population totals are from TÜİK ADNKS 2025; the matching neighbor
 2. Run `npm install` in this directory.
 3. Run `npm run dev` and open the local URL Vite prints.
 4. Run `npm test` for the source-module checks, and `npm run build` to create the production bundle.
+<img width="1890" height="898" alt="Mobility1" src="https://github.com/user-attachments/assets/90cb0556-5cba-41f9-8183-da9d9964ccb9" />
 
 On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution policy blocks the npm PowerShell wrapper.
 
-Internet is needed to load map tiles and reach data providers. The source connectors use Vite development proxies while running locally; a public deployment needs an equivalent server-side proxy or compatible production endpoints. Restart the dev server once after updating `vite.config.js`. Imported data and calculations remain in the current browser session.
 
-<img width="1586" height="992" alt="Screenshots2" src="https://github.com/user-attachments/assets/d7d3a1af-4b10-4979-82d2-79dfed4232c8" />
+
+Internet is needed to load map tiles and reach data providers. The source connectors use Vite development proxies while running locally; a public deployment needs an equivalent server-side proxy or compatible production endpoints. Restart the dev server once after updating `vite.config.js`. Imported data and calculations remain in the current browser session.
+<img width="1904" height="889" alt="Nature1" src="https://github.com/user-attachments/assets/e3343767-29c3-4c3c-b660-6712988c18bf" />
+
+<img width="1900" height="820" alt="Enviorentment2" src="https://github.com/user-attachments/assets/531e54c6-2dc0-4992-950b-37e3125d4a92" />
 
 WorldPop Global2 R2025A provides modeled population counts by age and sex at about 100 m resolution for 2015–2030. CityMorphics requests the 2025 age-sex profile for the current study polygon, then summarizes population density, ages 0–19, and ages 65+. These are model estimates, not official neighborhood census counts. The study-area geometry is sent to WorldPop only when the user requests estimates. Data is available under CC BY 4.0; attribution: WorldPop, University of Southampton, DOI 10.5258/SOTON/WP00841. The Vite development proxy uses `/worldpop` to reach the API.
-<img width="2172" height="724" alt="Screenshots1" src="https://github.com/user-attachments/assets/62123752-aaf3-415a-bbf7-839765afb177" />
+
+
+
+
+<img width="1573" height="880" alt="Karşılaştırma1" src="https://github.com/user-attachments/assets/9a000af5-3ca9-41a4-b479-59440d40d616" />
 
