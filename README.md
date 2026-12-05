@@ -44,5 +44,8 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution polic
 
 Internet is needed to load map tiles and reach data providers. The source connectors use Vite development proxies while running locally; a public deployment needs an equivalent server-side proxy or compatible production endpoints. Restart the dev server once after updating `vite.config.js`. Imported data and calculations remain in the current browser session.
 
+<img width="1586" height="992" alt="Screenshots2" src="https://github.com/user-attachments/assets/d7d3a1af-4b10-4979-82d2-79dfed4232c8" />
 
 WorldPop Global2 R2025A provides modeled population counts by age and sex at about 100 m resolution for 2015–2030. CityMorphics requests the 2025 age-sex profile for the current study polygon, then summarizes population density, ages 0–19, and ages 65+. These are model estimates, not official neighborhood census counts. The study-area geometry is sent to WorldPop only when the user requests estimates. Data is available under CC BY 4.0; attribution: WorldPop, University of Southampton, DOI 10.5258/SOTON/WP00841. The Vite development proxy uses `/worldpop` to reach the API.
+<img width="2172" height="724" alt="Screenshots1" src="https://github.com/user-attachments/assets/62123752-aaf3-415a-bbf7-839765afb177" />
+
