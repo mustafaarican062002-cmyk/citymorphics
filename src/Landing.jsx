@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { api } from './api.js';
 import { Icon } from './icons.jsx';
 import { sourceCatalog } from './data/sourceCatalog.js';
@@ -316,4 +315,4 @@ function Landing() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<Landing />);
+export default Landing;

@@ -4,7 +4,16 @@ export default defineConfig({
   build: {
     // MapLibre (~800 kB) changes far less often than the app: its own file stays cached across deploys.
     chunkSizeWarningLimit: 1200, // geopackage (~1.1 MB) is lazy-loaded for .gpkg files only
-    rollupOptions: { output: { manualChunks: { maplibre: ['maplibre-gl'] } } },
+    rollupOptions: {
+      output: {
+        // Rollup's CommonJS helpers otherwise land in the MapLibre chunk, and React (so the landing page) then
+        // imports all of MapLibre. Pin them to the React chunk.
+        manualChunks(id) {
+          if (id.includes('/node_modules/maplibre-gl/')) return 'maplibre';
+          if (/\/node_modules\/(react|react-dom|scheduler)\/|commonjsHelpers/.test(id)) return 'react';
+        },
+      },
+    },
   },
   server: {
     proxy: {

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
-import { createRoot } from 'react-dom/client';
 import { readVectorFile } from './data/importers.js';
 import { kizilayStudyArea } from './data/realAreas.js';
 import { polygonAreaKm2 } from './core/geo.js';
@@ -1884,4 +1883,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById('root')).render(<App />);
+export default App;
