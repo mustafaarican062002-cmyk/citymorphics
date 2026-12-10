@@ -71,7 +71,10 @@ export async function overpassQuery(query, { what = 'OpenStreetMap query', timeo
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) throw await overpassError(response, what);
-      const payload = await response.json();
+      // Some mirrors answer 200 with an HTML error page when their database is down.
+      const payload = await response.json().catch(() => {
+        throw new Error('The OpenStreetMap query service returned an error page. Try again in a minute.');
+      });
       preferredEndpoint = index;
       return payload;
     } catch (error) {

@@ -73,3 +73,14 @@ describe('fetchAreaContext', () => {
     expect(data.features[0].geometry.type).toBe('Polygon');
   });
 });
+
+describe('overpassQuery errors', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('reports a readable error when every server answers 200 with an HTML page', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<html>runtime error: open64</html>', { status: 200 })),
+    );
+    await expect(overpassQuery('[out:json];')).rejects.toThrow(/returned an error page/);
+  });
+});

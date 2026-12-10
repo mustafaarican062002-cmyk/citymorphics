@@ -170,12 +170,10 @@ function Landing() {
                   <tr key={row.label}>
                     <th scope="row">
                       {row.label}
+                      <sup>{row.note}</sup>
                       {row.detail && <small>{row.detail}</small>}
                     </th>
-                    <td>
-                      {row.value}
-                      <sup>{row.note}</sup>
-                    </td>
+                    <td>{row.value}</td>
                   </tr>
                 ))}
               </tbody>
@@ -197,23 +195,23 @@ function Landing() {
             <figure className="lp-shot">
               <img
                 src="/landing/workspace.webp"
-                alt="The CityMorphics workspace with the Kızılay study area, OpenStreetMap building footprints and the analysis panel open"
+                alt="The CityMorphics workspace with the Kızılay study area, Microsoft ML building footprints and the Building Density result open in the analysis panel"
                 width="1568"
                 height="705"
                 loading="lazy"
               />
             </figure>
-            <ul className="lp-tools">
+            <dl className="lp-legend">
               {TOOLS.map((tool) => (
-                <li key={tool.name}>
-                  <span className="lp-tool-icon" aria-hidden="true">
-                    <Icon name={tool.icon} size={20} />
-                  </span>
-                  <h3>{tool.name}</h3>
-                  <p>{tool.text}</p>
-                </li>
+                <div key={tool.name}>
+                  <dt>
+                    <Icon name={tool.icon} size={16} />
+                    {tool.name}
+                  </dt>
+                  <dd>{tool.text}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </div>
         </section>
 
@@ -244,9 +242,9 @@ function Landing() {
                             {s.provider}
                           </a>
                         </th>
-                        <td>{s.resolution}</td>
-                        <td>{s.coverage}</td>
-                        <td>{s.license}</td>
+                        <td data-label="What you get">{s.resolution}</td>
+                        <td data-label="Coverage">{s.coverage}</td>
+                        <td data-label="Licence">{s.license}</td>
                       </tr>
                     );
                   })}

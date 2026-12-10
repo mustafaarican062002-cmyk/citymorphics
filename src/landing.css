@@ -279,7 +279,7 @@
   white-space: nowrap;
 }
 .tb-table sup {
-  margin-left: 3px;
+  margin-left: 2px;
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 600;
@@ -334,36 +334,29 @@
   width: 100%;
   height: auto;
 }
-.lp-tools {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px;
+.lp-legend {
   margin: 44px 0 0;
-  padding: 0;
-  list-style: none;
+  border-top: 2px solid var(--ink);
 }
-.lp-tool-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: var(--rail);
-  color: var(--rail-ink);
+.lp-legend > div {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
 }
-.lp-tools li:first-child .lp-tool-icon {
-  background: var(--rail-active);
-  color: var(--accent);
-}
-.lp-tools h3 {
-  margin: 14px 0 6px;
-  font-size: 16px;
+.lp-legend dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15.5px;
   font-weight: 650;
 }
-.lp-tools p {
+.lp-legend dd {
+  max-width: 72ch;
   margin: 0;
   color: var(--ink-2);
-  font-size: 14.5px;
 }
 
 #sources {
@@ -525,9 +518,6 @@
   .titleblock h1 {
     max-width: 18ch;
   }
-  .lp-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .lp-split {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -556,9 +546,35 @@
   .lp-band {
     padding: 72px 0 64px;
   }
-  .lp-tools,
-  .lp-facts {
+  .lp-facts,
+  .lp-legend > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-legend > div {
+    gap: 4px;
+  }
+  .lp-ledger {
+    min-width: 0;
+  }
+  .lp-ledger thead {
+    display: none;
+  }
+  .lp-ledger tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lp-ledger tbody th,
+  .lp-ledger td {
+    display: block;
+    width: auto;
+    padding: 2px 0;
+    border: 0;
+  }
+  .lp-ledger td::before {
+    content: attr(data-label) ': ';
+    color: var(--ink);
+    font-weight: 600;
   }
   .tb-table td {
     font-size: 16px;
