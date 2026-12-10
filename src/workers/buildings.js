@@ -15,7 +15,7 @@ function getWorker() {
     if (error !== undefined) call.reject(new Error(error));
     else call.resolve(result);
   };
-  worker.onerror = event => {
+  worker.onerror = (event) => {
     // A crashed or unloadable worker fails every open call; the next call starts a fresh worker.
     const error = new Error(event.message || 'The building worker stopped unexpectedly.');
     for (const call of pending.values()) call.reject(error);

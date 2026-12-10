@@ -2,21 +2,32 @@
 let csrf = '';
 
 export class ApiError extends Error {
-  constructor(code, status) { super(code); this.code = code; this.status = status; }
+  constructor(code, status) {
+    super(code);
+    this.code = code;
+    this.status = status;
+  }
 }
 
 export async function api(method, path, body) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (csrf) headers['X-CSRF-Token'] = csrf;
-  const res = await fetch('/api/v1' + path, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
+  const res = await fetch('/api/v1' + path, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.error || `http_${res.status}`, res.status);
   if (data?.csrf) csrf = data.csrf;
   return data;
 }
 
-export const clearCsrf = () => { csrf = ''; };
+export const clearCsrf = () => {
+  csrf = '';
+};
 
 const messages = {
   invalid_credentials: 'Wrong email or password.',
@@ -36,4 +47,5 @@ const messages = {
   unauthenticated: 'Your session has ended. Sign in again.',
 };
 
-export const errorText = err => messages[err?.code] || (err?.code ? `Server error (${err.code}).` : err?.message || 'Unknown error.');
+export const errorText = (err) =>
+  messages[err?.code] || (err?.code ? `Server error (${err.code}).` : err?.message || 'Unknown error.');

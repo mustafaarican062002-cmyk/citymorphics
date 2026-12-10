@@ -27,19 +27,65 @@ describe('OpenStreetMap transit data', () => {
     const features = transitElementsToFeatures([
       { type: 'node', id: 1, lat: 39.91, lon: 32.85, tags: { highway: 'bus_stop', name: 'Kızılay' } },
       {
-        type: 'relation', id: 77, tags: { type: 'route', route: 'bus', ref: '413', name: 'Kızılay – ODTÜ' },
-        members: [{ type: 'way', ref: 88, role: '', geometry: [{ lat: 39.91, lon: 32.85 }, { lat: 39.9, lon: 32.84 }] }],
+        type: 'relation',
+        id: 77,
+        tags: { type: 'route', route: 'bus', ref: '413', name: 'Kızılay – ODTÜ' },
+        members: [
+          {
+            type: 'way',
+            ref: 88,
+            role: '',
+            geometry: [
+              { lat: 39.91, lon: 32.85 },
+              { lat: 39.9, lon: 32.84 },
+            ],
+          },
+        ],
       },
     ]);
     expect(features).toHaveLength(2);
-    expect(features[0]).toMatchObject({ geometry: { type: 'Point', coordinates: [32.85, 39.91] }, properties: { kind: 'stop', name: 'Kızılay' } });
-    expect(features[1]).toMatchObject({ geometry: { type: 'LineString', coordinates: [[32.85, 39.91], [32.84, 39.9]] }, properties: { kind: 'route', route: 'bus', ref: '413' } });
+    expect(features[0]).toMatchObject({
+      geometry: { type: 'Point', coordinates: [32.85, 39.91] },
+      properties: { kind: 'stop', name: 'Kızılay' },
+    });
+    expect(features[1]).toMatchObject({
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [32.85, 39.91],
+          [32.84, 39.9],
+        ],
+      },
+      properties: { kind: 'route', route: 'bus', ref: '413' },
+    });
   });
 
   it('ignores non-transit relations and malformed members', () => {
     const features = transitElementsToFeatures([
-      { type: 'relation', id: 1, tags: { type: 'route', route: 'road' }, members: [{ type: 'way', ref: 1, geometry: [{ lat: 1, lon: 1 }, { lat: 2, lon: 2 }] }] },
-      { type: 'relation', id: 2, tags: { type: 'route', route: 'bus' }, members: [{ type: 'node', ref: 3 }, { type: 'way', ref: 4, geometry: [{ lat: 1, lon: 1 }] }] },
+      {
+        type: 'relation',
+        id: 1,
+        tags: { type: 'route', route: 'road' },
+        members: [
+          {
+            type: 'way',
+            ref: 1,
+            geometry: [
+              { lat: 1, lon: 1 },
+              { lat: 2, lon: 2 },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'relation',
+        id: 2,
+        tags: { type: 'route', route: 'bus' },
+        members: [
+          { type: 'node', ref: 3 },
+          { type: 'way', ref: 4, geometry: [{ lat: 1, lon: 1 }] },
+        ],
+      },
     ]);
     expect(features).toEqual([]);
   });

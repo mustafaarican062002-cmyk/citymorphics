@@ -13,7 +13,7 @@ export async function readVectorFile(file) {
     const gpkg = await GeoPackageAPI.open(file);
     const names = gpkg.getFeatureTables();
     if (!names.length) throw new Error('No vector layer found in the GeoPackage.');
-    const features = names.flatMap(name => gpkg.queryForAllFeatures(name).map(f => f.toGeoJSON()));
+    const features = names.flatMap((name) => gpkg.queryForAllFeatures(name).map((f) => f.toGeoJSON()));
     return { data: featureCollection(features), tables: names };
   }
   throw new Error('Only .geojson, .json and .gpkg files are supported.');

@@ -3,7 +3,15 @@ import { getSourceRecord, sourceCatalog } from './sourceCatalog.js';
 
 describe('new data discovery sources', () => {
   it('registers the candidate sources without marking them as connected', () => {
-    const ids = ['ghsl-ucdb', 'ghsl-obat', 'microsoft-building-density-height', 'global-building-atlas', 'nasa-black-marble', 'global-canopy-height', 'global-flood-database'];
+    const ids = [
+      'ghsl-ucdb',
+      'ghsl-obat',
+      'microsoft-building-density-height',
+      'global-building-atlas',
+      'nasa-black-marble',
+      'global-canopy-height',
+      'global-flood-database',
+    ];
     for (const id of ids) {
       expect(getSourceRecord(id)).toMatchObject({ integration: 'catalog' });
       expect(getSourceRecord(id).url).toMatch(/^https?:/);

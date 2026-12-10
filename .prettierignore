@@ -1,0 +1,7 @@
+dist
+server
+deploy
+docs
+*.md
+package-lock.json
+src/assets

@@ -8,7 +8,7 @@ export async function loadMicrosoftBuildings(area) {
   const out = countBuildings(data.features, area);
   const coverage = calculateBuildingCoverage(data.features, area);
   const rings = area.feature.geometry.coordinates;
-  const inside = data.features.filter(f => geometryIntersectsArea(f.geometry, rings));
+  const inside = data.features.filter((f) => geometryIntersectsArea(f.geometry, rings));
   return { data, out, coverage, inside };
 }
 
@@ -17,7 +17,9 @@ export async function analyzeBuildings(features, area, { microsoft } = {}) {
   const out = countBuildings(features, area);
   const coverage = calculateBuildingCoverage(features, area);
   const rings = area?.feature.geometry.coordinates || null;
-  const inside = features.filter(f => f.properties?.building && (!rings || geometryIntersectsArea(f.geometry, rings)));
+  const inside = features.filter(
+    (f) => f.properties?.building && (!rings || geometryIntersectsArea(f.geometry, rings)),
+  );
   return { features, out, coverage, inside };
 }
 

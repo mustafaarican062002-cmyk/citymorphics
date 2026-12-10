@@ -4,25 +4,120 @@
   "title": "Design System: CityMorphics",
   "extensions": {
     "colorMeta": {
-      "rail": { "role": "primary", "displayName": "Forest Chrome", "canonical": "#10241d", "tonalRamp": ["#0b1914","#10241d","#1a3329","#24443a","#596762","#9aa3a0","#d9dcdb","#f1f3f2"] },
-      "rail-hover": { "role": "primary", "displayName": "Chrome Hover", "canonical": "#1a3329", "tonalRamp": ["#162b23","#344a41","#556861","#778680","#98a39f","#b9c1be","#d8dcdb","#f1f3f2"] },
-      "rail-active": { "role": "primary", "displayName": "Chrome Active", "canonical": "#24443a", "tonalRamp": ["#172b25","#2d4c42","#506961","#728780","#95a49f","#b7c2be","#d7dddb","#f1f3f2"] },
-      "rail-ink": { "role": "primary", "displayName": "Chrome Ink", "canonical": "#b9cec3", "tonalRamp": ["#232725","#3f4743","#5c6661","#78857e","#94a59c","#b0c4ba","#d1dfd8","#eff3f1"] },
-      "accent": { "role": "secondary", "displayName": "Survey Lime", "canonical": "#d4e36b", "tonalRamp": ["#262813","#444922","#626931","#808941","#9eaa50","#bcca5f","#d8e67a","#f1f6d0"] },
-      "accent-hover": { "role": "secondary", "displayName": "Survey Lime Light", "canonical": "#e2ee8f", "tonalRamp": ["#262818","#44482b","#62683e","#818751","#9fa764","#bdc778","#d9e489","#f1f7c9"] },
-      "study": { "role": "tertiary", "displayName": "Study Orange", "canonical": "#df805e", "tonalRamp": ["#3b2219","#693c2c","#985740","#c77254","#e39174","#ecb5a1","#f5d6ca","#fbf0ec"] },
-      "ground": { "role": "neutral", "displayName": "Cool Ground", "canonical": "#eef1ef", "tonalRamp": ["#262626","#444545","#636463","#818281","#9fa1a0","#bdc0be","#d9dcda","#f0f3f1"] },
-      "surface": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#262626","#454545","#636363","#828282","#a1a1a1","#bfbfbf","#dbdbdb","#f2f2f2"] },
-      "surface-2": { "role": "neutral", "displayName": "Mist", "canonical": "#f5f7f6", "tonalRamp": ["#262626","#444545","#636463","#818282","#a0a1a0","#bec0bf","#dadcdb","#f1f3f2"] },
-      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#e0e6e2", "tonalRamp": ["#262726","#444544","#626462","#808381","#9ea29f","#bcc1bd","#d7ddd9","#f0f3f1"] },
-      "line-strong": { "role": "neutral", "displayName": "Firm Hairline", "canonical": "#c9d2cc", "tonalRamp": ["#252726","#434644","#606562","#7e8480","#9ca29e","#b9c1bc","#d6ddd9","#f0f3f1"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#13201a", "tonalRamp": ["#1d2924","#3d4743","#5d6662","#7d8481","#9da29f","#bcc0be","#dadcdb","#f2f2f2"] },
-      "ink-2": { "role": "neutral", "displayName": "Ink Two", "canonical": "#3f4f47", "tonalRamp": ["#202824","#3a4941","#596760","#7a857f","#9aa39f","#bbc1be","#d9dcdb","#f1f3f2"] },
-      "muted": { "role": "neutral", "displayName": "Muted", "canonical": "#5f6e66", "tonalRamp": ["#222825","#3e4742","#59675f","#79857e","#9aa39e","#bac1bd","#d9dcda","#f1f3f2"] },
-      "green": { "role": "neutral", "displayName": "Field Green", "canonical": "#2a6a52", "tonalRamp": ["#122d23","#20503e","#35725b","#5d8e7b","#85a99c","#acc5bc","#d1dfd9","#eef3f2"] },
-      "danger": { "role": "neutral", "displayName": "Danger", "canonical": "#b0402a", "tonalRamp": ["#4e1c13","#8d3322","#b64f3b","#c57261","#d39488","#e1b7af","#eed7d2","#f9f1ef"] },
-      "warn-bg": { "role": "neutral", "displayName": "Caution Paper", "canonical": "#fff6d8", "tonalRamp": ["#282622","#47453d","#676457","#878272","#a7a18d","#c6bfa8","#e4dcc1","#fbf2d5"] },
-      "warn-ink": { "role": "neutral", "displayName": "Caution Ink", "canonical": "#5c4a08", "tonalRamp": ["#302704","#574608","#74642c","#8f8355","#aaa17f","#c6c0a8","#dfdbcf","#f4f2ee"] }
+      "rail": {
+        "role": "primary",
+        "displayName": "Forest Chrome",
+        "canonical": "#10241d",
+        "tonalRamp": ["#0b1914", "#10241d", "#1a3329", "#24443a", "#596762", "#9aa3a0", "#d9dcdb", "#f1f3f2"]
+      },
+      "rail-hover": {
+        "role": "primary",
+        "displayName": "Chrome Hover",
+        "canonical": "#1a3329",
+        "tonalRamp": ["#162b23", "#344a41", "#556861", "#778680", "#98a39f", "#b9c1be", "#d8dcdb", "#f1f3f2"]
+      },
+      "rail-active": {
+        "role": "primary",
+        "displayName": "Chrome Active",
+        "canonical": "#24443a",
+        "tonalRamp": ["#172b25", "#2d4c42", "#506961", "#728780", "#95a49f", "#b7c2be", "#d7dddb", "#f1f3f2"]
+      },
+      "rail-ink": {
+        "role": "primary",
+        "displayName": "Chrome Ink",
+        "canonical": "#b9cec3",
+        "tonalRamp": ["#232725", "#3f4743", "#5c6661", "#78857e", "#94a59c", "#b0c4ba", "#d1dfd8", "#eff3f1"]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Survey Lime",
+        "canonical": "#d4e36b",
+        "tonalRamp": ["#262813", "#444922", "#626931", "#808941", "#9eaa50", "#bcca5f", "#d8e67a", "#f1f6d0"]
+      },
+      "accent-hover": {
+        "role": "secondary",
+        "displayName": "Survey Lime Light",
+        "canonical": "#e2ee8f",
+        "tonalRamp": ["#262818", "#44482b", "#62683e", "#818751", "#9fa764", "#bdc778", "#d9e489", "#f1f7c9"]
+      },
+      "study": {
+        "role": "tertiary",
+        "displayName": "Study Orange",
+        "canonical": "#df805e",
+        "tonalRamp": ["#3b2219", "#693c2c", "#985740", "#c77254", "#e39174", "#ecb5a1", "#f5d6ca", "#fbf0ec"]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "#eef1ef",
+        "tonalRamp": ["#262626", "#444545", "#636463", "#818281", "#9fa1a0", "#bdc0be", "#d9dcda", "#f0f3f1"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#454545", "#636363", "#828282", "#a1a1a1", "#bfbfbf", "#dbdbdb", "#f2f2f2"]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#f5f7f6",
+        "tonalRamp": ["#262626", "#444545", "#636463", "#818282", "#a0a1a0", "#bec0bf", "#dadcdb", "#f1f3f2"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e0e6e2",
+        "tonalRamp": ["#262726", "#444544", "#626462", "#808381", "#9ea29f", "#bcc1bd", "#d7ddd9", "#f0f3f1"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Firm Hairline",
+        "canonical": "#c9d2cc",
+        "tonalRamp": ["#252726", "#434644", "#606562", "#7e8480", "#9ca29e", "#b9c1bc", "#d6ddd9", "#f0f3f1"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#13201a",
+        "tonalRamp": ["#1d2924", "#3d4743", "#5d6662", "#7d8481", "#9da29f", "#bcc0be", "#dadcdb", "#f2f2f2"]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Two",
+        "canonical": "#3f4f47",
+        "tonalRamp": ["#202824", "#3a4941", "#596760", "#7a857f", "#9aa39f", "#bbc1be", "#d9dcdb", "#f1f3f2"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#5f6e66",
+        "tonalRamp": ["#222825", "#3e4742", "#59675f", "#79857e", "#9aa39e", "#bac1bd", "#d9dcda", "#f1f3f2"]
+      },
+      "green": {
+        "role": "neutral",
+        "displayName": "Field Green",
+        "canonical": "#2a6a52",
+        "tonalRamp": ["#122d23", "#20503e", "#35725b", "#5d8e7b", "#85a99c", "#acc5bc", "#d1dfd9", "#eef3f2"]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#b0402a",
+        "tonalRamp": ["#4e1c13", "#8d3322", "#b64f3b", "#c57261", "#d39488", "#e1b7af", "#eed7d2", "#f9f1ef"]
+      },
+      "warn-bg": {
+        "role": "neutral",
+        "displayName": "Caution Paper",
+        "canonical": "#fff6d8",
+        "tonalRamp": ["#282622", "#47453d", "#676457", "#878272", "#a7a18d", "#c6bfa8", "#e4dcc1", "#fbf2d5"]
+      },
+      "warn-ink": {
+        "role": "neutral",
+        "displayName": "Caution Ink",
+        "canonical": "#5c4a08",
+        "tonalRamp": ["#302704", "#574608", "#74642c", "#8f8355", "#aaa17f", "#c6c0a8", "#dfdbcf", "#f4f2ee"]
+      }
     },
     "typographyMeta": {
       "headline": { "displayName": "Headline", "purpose": "Panel and dialog titles." },
@@ -33,13 +128,29 @@
       "figure": { "displayName": "Figure", "purpose": "Key statistic values and the live draw measurement." }
     },
     "shadows": [
-      { "name": "float", "value": "0 4px 14px rgba(16, 36, 29, .14), 0 1px 3px rgba(16, 36, 29, .10)", "purpose": "Floating map controls (legend, draw card, map notice, zoom bars, popups) and the account dropdown." },
-      { "name": "dialog", "value": "0 24px 60px rgba(16, 36, 29, .25)", "purpose": "Account modal only; backdrop rgba(16, 36, 29, .45)." },
+      {
+        "name": "float",
+        "value": "0 4px 14px rgba(16, 36, 29, .14), 0 1px 3px rgba(16, 36, 29, .10)",
+        "purpose": "Floating map controls (legend, draw card, map notice, zoom bars, popups) and the account dropdown."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(16, 36, 29, .25)",
+        "purpose": "Account modal only; backdrop rgba(16, 36, 29, .45)."
+      },
       { "name": "sheet", "value": "0 -10px 30px rgba(16, 36, 29, .18)", "purpose": "Mobile bottom-sheet panel only." },
-      { "name": "segment-lift", "value": "0 1px 2px rgba(16, 36, 29, .12)", "purpose": "Active option in a segmented control." }
+      {
+        "name": "segment-lift",
+        "value": "0 1px 2px rgba(16, 36, 29, .12)",
+        "purpose": "Active option in a segmented control."
+      }
     ],
     "motion": [
-      { "name": "state", "value": "0.15s ease", "purpose": "Background, border and color changes on buttons, rail items, chips and the dropzone." },
+      {
+        "name": "state",
+        "value": "0.15s ease",
+        "purpose": "Background, border and color changes on buttons, rail items, chips and the dropzone."
+      },
       { "name": "reduced", "value": "none", "purpose": "prefers-reduced-motion removes all transitions." }
     ],
     "breakpoints": [
@@ -133,12 +244,36 @@
       "Authored 24-unit, 1.75-stroke SVG icons; no glyph or emoji icons."
     ],
     "rules": [
-      { "name": "The Chrome-Only Lime Rule", "body": "Lime appears in the dark chrome (top-bar Save, active rail icon, count badge, brandmark). Inside white panels, dialogs and the draw card, primary buttons are Forest Chrome with white text. Lime on white is never used.", "section": "colors" },
-      { "name": "The Survives-the-Tiles Rule", "body": "Anything drawn on the map in the product's own voice (study area, draw preview, handles, default point fills) is Study Orange, not the brand accent.", "section": "colors" },
-      { "name": "The One Family Rule", "body": "Public Sans with `font-variant-numeric: tabular-nums` set on the root carries all figures. The mono token aliases the UI font; columns align through tabular numerals, not a monospace face. (Inline `code` in method notes is the single exception.)", "section": "typography" },
-      { "name": "The Sentence Case Rule", "body": "Labels, headings and buttons are sentence case at normal tracking. No tracked uppercase labels.", "section": "typography" },
-      { "name": "The Map Gets the Remainder Rule", "body": "Chrome has fixed sizes (52 / 72 / 360 / 36); the map takes everything left, edge to edge, with no gutter or frame.", "section": "layout" },
-      { "name": "The Floats-Only Rule", "body": "If it does not sit above the map or the page, it has no shadow. Docked panels and cards use a hairline instead.", "section": "elevation" }
+      {
+        "name": "The Chrome-Only Lime Rule",
+        "body": "Lime appears in the dark chrome (top-bar Save, active rail icon, count badge, brandmark). Inside white panels, dialogs and the draw card, primary buttons are Forest Chrome with white text. Lime on white is never used.",
+        "section": "colors"
+      },
+      {
+        "name": "The Survives-the-Tiles Rule",
+        "body": "Anything drawn on the map in the product's own voice (study area, draw preview, handles, default point fills) is Study Orange, not the brand accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Public Sans with `font-variant-numeric: tabular-nums` set on the root carries all figures. The mono token aliases the UI font; columns align through tabular numerals, not a monospace face. (Inline `code` in method notes is the single exception.)",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels, headings and buttons are sentence case at normal tracking. No tracked uppercase labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Map Gets the Remainder Rule",
+        "body": "Chrome has fixed sizes (52 / 72 / 360 / 36); the map takes everything left, edge to edge, with no gutter or frame.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floats-Only Rule",
+        "body": "If it does not sit above the map or the page, it has no shadow. Docked panels and cards use a hairline instead.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** keep the chrome sizes fixed (52px top bar, 72px rail, 360px panel, 36px status strip) and give the map the rest.",

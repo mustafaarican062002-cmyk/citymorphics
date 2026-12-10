@@ -1,32 +1,47 @@
 const ARCHIVE_API = 'https://archive-api.open-meteo.com/v1/archive'; // CORS-enabled; called from the browser like airQuality.js
 const RESOURCE_START_YEAR = 2021;
 const RESOURCE_END_YEAR = 2025;
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function areaCenter(feature) {
   const geometry = feature?.geometry || feature;
-  const polygons = geometry?.type === 'Polygon'
-    ? [geometry.coordinates]
-    : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
-  const points = polygons.flatMap(polygon => polygon?.[0] || []).filter(point => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]));
+  const polygons =
+    geometry?.type === 'Polygon'
+      ? [geometry.coordinates]
+      : geometry?.type === 'MultiPolygon'
+        ? geometry.coordinates
+        : [];
+  const points = polygons
+    .flatMap((polygon) => polygon?.[0] || [])
+    .filter((point) => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]));
   if (!points.length) throw new Error('Choose a valid polygon study area first.');
-  const openPoints = points.length > 1 && points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1] ? points.slice(0, -1) : points;
-  const [longitude, latitude] = openPoints.reduce((sum, point) => [sum[0] + point[0], sum[1] + point[1]], [0, 0]).map(total => total / openPoints.length);
+  const openPoints =
+    points.length > 1 && points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1]
+      ? points.slice(0, -1)
+      : points;
+  const [longitude, latitude] = openPoints
+    .reduce((sum, point) => [sum[0] + point[0], sum[1] + point[1]], [0, 0])
+    .map((total) => total / openPoints.length);
   return { latitude, longitude };
 }
 
 function mean(values) {
-  const valid = values.filter(value => value != null && Number.isFinite(Number(value))).map(Number);
+  const valid = values.filter((value) => value != null && Number.isFinite(Number(value))).map(Number);
   return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null;
 }
 
 export async function fetchRenewableResourceProfile(feature) {
   const center = areaCenter(feature);
   const params = new URLSearchParams({
-    latitude: center.latitude.toFixed(4), longitude: center.longitude.toFixed(4),
-    start_date: `${RESOURCE_START_YEAR}-01-01`, end_date: `${RESOURCE_END_YEAR}-12-31`,
-    models: 'era5', daily: 'shortwave_radiation_sum', hourly: 'wind_speed_100m',
-    wind_speed_unit: 'ms', timezone: 'UTC',
+    latitude: center.latitude.toFixed(4),
+    longitude: center.longitude.toFixed(4),
+    start_date: `${RESOURCE_START_YEAR}-01-01`,
+    end_date: `${RESOURCE_END_YEAR}-12-31`,
+    models: 'era5',
+    daily: 'shortwave_radiation_sum',
+    hourly: 'wind_speed_100m',
+    wind_speed_unit: 'ms',
+    timezone: 'UTC',
   });
   const response = await fetch(`${ARCHIVE_API}?${params}`, { signal: AbortSignal.timeout(90000) });
   if (!response.ok) {
@@ -60,13 +75,19 @@ export async function fetchRenewableResourceProfile(feature) {
     solarKwhM2Day: mean(solarByMonth[index]),
     wind100mMs: mean(windByMonth[index]),
   }));
-  const ghiMeanDailyKwhM2 = mean(solarValues.map(value => value == null ? null : Number(value) / 3.6));
+  const ghiMeanDailyKwhM2 = mean(solarValues.map((value) => (value == null ? null : Number(value) / 3.6)));
   const windMean100mMs = mean(windValues);
-  const windPowerDensityWm2 = mean(windValues.map(value => value == null ? null : 0.5 * 1.225 * Number(value) ** 3));
-  if (ghiMeanDailyKwhM2 == null || windMean100mMs == null || windPowerDensityWm2 == null) throw new Error('The historical resource response did not contain enough valid data.');
+  const windPowerDensityWm2 = mean(
+    windValues.map((value) => (value == null ? null : 0.5 * 1.225 * Number(value) ** 3)),
+  );
+  if (ghiMeanDailyKwhM2 == null || windMean100mMs == null || windPowerDensityWm2 == null)
+    throw new Error('The historical resource response did not contain enough valid data.');
 
   return {
-    center: { latitude: Number(payload.latitude) || center.latitude, longitude: Number(payload.longitude) || center.longitude },
+    center: {
+      latitude: Number(payload.latitude) || center.latitude,
+      longitude: Number(payload.longitude) || center.longitude,
+    },
     period: `${RESOURCE_START_YEAR}–${RESOURCE_END_YEAR}`,
     model: 'ERA5 reanalysis · ~25 km grid',
     ghiMeanDailyKwhM2,
