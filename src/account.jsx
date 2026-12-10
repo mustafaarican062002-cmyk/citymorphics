@@ -1,3 +1,4 @@
+import { Icon } from "./icons.jsx";
 import React, { useEffect, useRef, useState } from 'react';
 import { api, clearCsrf, errorText } from './api.js';
 
@@ -5,7 +6,7 @@ function Modal({ title, onClose, children }) {
   const ref = useRef(null);
   useEffect(() => { const d = ref.current; d.showModal(); return () => { if (d.open) d.close(); }; }, []);
   return <dialog ref={ref} className="account-modal" onClose={onClose} aria-label={title}>
-    <div className="account-modal-head"><h2>{title}</h2><button type="button" className="account-close" onClick={onClose} aria-label="Kapat">×</button></div>
+    <div className="account-modal-head"><h2>{title}</h2><button type="button" className="account-close" onClick={onClose} aria-label="Kapat"><Icon name="close" size={18} /></button></div>
     {children}
   </dialog>;
 }
@@ -42,7 +43,7 @@ function AuthForm({ mode, setMode, resetToken, onAuth }) {
     {mode === 'signup' && <p className="account-note">Şifre en az 10 karakter olmalı. Hesap açarak aşağıdaki gizlilik notunu kabul etmiş olursunuz.</p>}
     {error && <p className="account-error" role="alert">{error}</p>}
     {info && <p className="account-info" role="status">{info}</p>}
-    <button className="run" disabled={busy}>{busy ? 'Bekleyin…' : submitLabel}</button>
+    <button className="btn primary block" disabled={busy}>{busy ? 'Bekleyin…' : submitLabel}</button>
     <div className="account-links">
       {mode !== 'login' && <button type="button" onClick={() => setMode('login')}>Giriş yap</button>}
       {mode !== 'signup' && <button type="button" onClick={() => setMode('signup')}>Hesap aç</button>}
@@ -61,7 +62,7 @@ function SaveForm({ onSave }) {
   return <form className="account-form" onSubmit={submit}>
     <label>Proje adı<input required maxLength={120} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="ör. Kızılay yoğunluk çalışması" /></label>
     {error && <p className="account-error" role="alert">{error}</p>}
-    <button className="run" disabled={busy || !name.trim()}>{busy ? 'Kaydediliyor…' : 'Hesabıma kaydet'}</button>
+    <button className="btn primary block" disabled={busy || !name.trim()}>{busy ? 'Kaydediliyor…' : 'Hesabıma kaydet'}</button>
   </form>;
 }
 
@@ -101,7 +102,7 @@ function DeleteAccount({ onDeleted }) {
     <p className="account-note">Hesabınız ve kayıtlı tüm projeleriniz hemen silinir. Bu geri alınamaz.</p>
     <label>Şifreniz<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
     {error && <p className="account-error" role="alert">{error}</p>}
-    <button className="run danger">Hesabı kalıcı olarak sil</button>
+    <button className="btn danger block">Hesabı kalıcı olarak sil</button>
   </form>;
 }
 
@@ -156,16 +157,16 @@ export function AccountBar({ buildSnapshot, restoreProject, setMessage, current,
   const titles = { login: 'Giriş yap', signup: 'Hesap aç', forgot: 'Şifremi unuttum', reset: 'Yeni şifre belirle', save: 'Projeyi hesabına kaydet', projects: 'Projelerim', privacy: 'Gizlilik notu', 'delete-account': 'Hesabı sil' };
   const authMode = ['login', 'signup', 'forgot', 'reset'].includes(dialog);
   return <>
-    {me && <button className="top-action" onClick={() => setDialog('projects')}>My projects</button>}
-    <button className="top-action top-action-primary" onClick={save} title={current && !shared ? `"${current.name}" üzerine kaydeder` : 'Hesabına yeni proje olarak kaydeder'}>{shared ? 'Save a copy' : 'Save'}</button>
+    {me && <button className="btn ghost" onClick={() => setDialog('projects')} aria-label="My projects" title="My projects"><Icon name="projects" size={16} /><span>My projects</span></button>}
+    <button className="btn primary" onClick={save} title={current && !shared ? `"${current.name}" üzerine kaydeder` : 'Hesabına yeni proje olarak kaydeder'}>{shared ? 'Save a copy' : 'Save'}</button>
     {me ? <details className="account-menu" ref={menuRef}>
-      <summary className="top-action">{me.user.email}</summary>
+      <summary aria-label={"Account: " + me.user.email}><span className="account-avatar" aria-hidden="true">{me.user.email[0]}</span><span className="account-email">{me.user.email}</span></summary>
       <div className="account-menu-list">
         <button type="button" onClick={() => { closeMenu(); setDialog('privacy'); }}>Gizlilik notu</button>
         <button type="button" onClick={() => { closeMenu(); setDialog('delete-account'); }}>Hesabı sil</button>
         <button type="button" onClick={logout}>Çıkış yap</button>
       </div>
-    </details> : <button className="top-action" onClick={() => setDialog('login')}>Sign in</button>}
+    </details> : <button className="btn ghost" onClick={() => setDialog('login')}>Sign in</button>}
     {dialog && <Modal title={titles[dialog]} onClose={close}>
       {authMode && <AuthForm mode={dialog} setMode={setDialog} resetToken={resetToken} onAuth={onAuth} />}
       {dialog === 'save' && <SaveForm onSave={saveNew} />}
