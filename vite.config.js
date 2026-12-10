@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  build: {
+    // MapLibre (~800 kB) changes far less often than the app: its own file stays cached across deploys.
+    chunkSizeWarningLimit: 1200, // geopackage (~1.1 MB) is lazy-loaded for .gpkg files only
+    rollupOptions: { output: { manualChunks: { maplibre: ['maplibre-gl'] } } },
+  },
   server: {
     proxy: {
       '/api': { target: 'http://127.0.0.1:8797', changeOrigin: false },
@@ -49,6 +54,13 @@ export default defineConfig({
       },
       '/overpass-alt': {
         target: 'https://overpass-api.de',
+        changeOrigin: true,
+        secure: true,
+        headers: { 'User-Agent': 'CityMorphics/2.0 (open-source urban-planning prototype)' },
+        rewrite: () => '/api/interpreter',
+      },
+      '/overpass-kumi': {
+        target: 'https://overpass.kumi.systems',
         changeOrigin: true,
         secure: true,
         headers: { 'User-Agent': 'CityMorphics/2.0 (open-source urban-planning prototype)' },

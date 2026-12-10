@@ -1,4 +1,3 @@
-import { GeoPackageAPI } from '@ngageoint/geopackage';
 import { featureCollection } from '../core/geo.js';
 
 export async function readVectorFile(file) {
@@ -10,6 +9,7 @@ export async function readVectorFile(file) {
     throw new Error('GeoJSON must be a Feature or a FeatureCollection.');
   }
   if (lower.endsWith('.gpkg')) {
+    const { GeoPackageAPI } = await import('@ngageoint/geopackage'); // ~1.5 MB with sql.js: load only for .gpkg files
     const gpkg = await GeoPackageAPI.open(file);
     const names = gpkg.getFeatureTables();
     if (!names.length) throw new Error('No vector layer found in the GeoPackage.');

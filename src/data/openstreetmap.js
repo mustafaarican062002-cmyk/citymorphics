@@ -1,4 +1,5 @@
-const OVERPASS_ENDPOINTS = ['/overpass', '/overpass-alt'];
+// Tried in order; public Overpass servers are often at capacity, so keep more than one fallback.
+export const OVERPASS_ENDPOINTS = ['/overpass', '/overpass-alt', '/overpass-kumi'];
 const MAX_OSM_AREA_KM2 = 5;
 
 function boundsOf(feature) {
@@ -40,6 +41,20 @@ function toFeature(element) {
   };
 }
 
+/** A readable error for a failed Overpass response: busy/timeout statuses get a retry hint, HTML pages are stripped. */
+export async function overpassError(response, what = 'OpenStreetMap query') {
+  if ([429, 502, 503, 504].includes(response.status))
+    return new Error(
+      `The OpenStreetMap query service is busy or timed out (${response.status}). Try again in a minute.`,
+    );
+  const detail = (await response.text().catch(() => ''))
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 180);
+  return new Error(`${what} failed (${response.status})${detail ? `: ${detail}` : '.'}`);
+}
+
 export async function fetchAreaContext(feature, { includeBuildings = false } = {}) {
   const bounds = boundsOf(feature);
   const areaKm2 = Number(feature?.properties?.areaKm2);
@@ -59,12 +74,7 @@ export async function fetchAreaContext(feature, { includeBuildings = false } = {
         signal: AbortSignal.timeout(45000),
       });
       if (!response.ok) {
-        const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
-        throw new Error(
-          response.status === 429
-            ? 'The OpenStreetMap query service is busy (429). Try again in a moment.'
-            : `OpenStreetMap query failed (${response.status})${detail ? `: ${detail}` : ''}`,
-        );
+        throw await overpassError(response, 'OpenStreetMap query');
       }
       const payload = await response.json();
       const features = (payload.elements || []).map(toFeature).filter(Boolean);
@@ -107,12 +117,7 @@ export async function fetchRenewableInfrastructure(feature) {
         signal: AbortSignal.timeout(45000),
       });
       if (!response.ok) {
-        const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
-        throw new Error(
-          response.status === 429
-            ? 'The OpenStreetMap query service is busy (429). Try again shortly.'
-            : `The OpenStreetMap power query failed (${response.status})${detail ? `: ${detail}` : ''}`,
-        );
+        throw await overpassError(response, 'OpenStreetMap power query');
       }
       const payload = await response.json();
       const features = (payload.elements || []).map(toFeature).filter(Boolean);

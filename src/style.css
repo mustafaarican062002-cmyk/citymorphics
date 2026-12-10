@@ -1687,9 +1687,140 @@ select.input {
 }
 
 /* ---------- responsive ---------- */
-/* Modules from CityMorphics 2.0: their own CSS names fonts this app does not load. */
-:is(.opportunity-studio, .renewable-hub, .data-catalog-view) * {
-  font-family: var(--font) !important;
+/* Analysis studio, energy hub, source catalog and age pyramid (CityMorphics 2.0 modules). */
+.studio,
+.renewable-hub,
+.data-catalog-view {
+  display: grid;
+  gap: 14px;
+}
+.studio {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.studio-head {
+  display: grid;
+  gap: 4px;
+}
+.studio-grid,
+.renewable-grid,
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.source-card > .btn {
+  justify-self: start;
+}
+.source-card .stat-list {
+  margin-top: 4px;
+}
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+.field-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.renewable-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.renewable-chart-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.renewable-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.renewable-chart-heading span,
+.renewable-month-column small,
+.renewable-month-value {
+  color: var(--muted);
+  font-size: 10px;
+}
+.renewable-month-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  height: 140px;
+  margin-top: 8px;
+}
+.renewable-month-column {
+  display: grid;
+  grid-template-rows: 14px 1fr 14px;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+}
+.renewable-month-value {
+  white-space: nowrap;
+}
+.renewable-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: min(70%, 18px);
+  height: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--line);
+}
+.renewable-bar-track i {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+}
+.catalog-counts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.catalog-counts > div {
+  grid-template-columns: 1fr;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.catalog-counts > div:first-child {
+  border-left: 0;
+}
+.catalog-counts dd {
+  text-align: left;
+  font-size: 20px;
+}
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.catalog-toolbar .input {
+  flex: 1 1 220px;
+}
+.source-status.status-connector {
+  background: #e8f2ec;
+  color: var(--green);
+}
+.source-status.status-catalog {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.catalog-details {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.catalog-details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.catalog-details p {
+  margin: 6px 0 0;
+  line-height: 1.5;
 }
 .age-pyramid {
   display: grid;
@@ -1766,170 +1897,6 @@ select.input {
 }
 .age-pyramid p {
   margin: 0;
-}
-/* Analysis studio parts that were only styled in the 2.0 dark CAD skin. */
-.op-active-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-}
-.op-active {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.op-active-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.op-active-top > b {
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: #e6f0d0;
-  color: var(--green);
-  font-size: 10px;
-  font-weight: 600;
-}
-.op-active h4 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--ink);
-}
-.op-active p,
-.recipe-description {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.op-active > small {
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-  font-size: 11px;
-  color: var(--muted);
-}
-.recipe-description {
-  margin-top: 6px;
-}
-.recipe-prerequisite {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  font-size: 12px;
-}
-.recipe-error {
-  margin: 8px 0 0 !important;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: #fbe9e4;
-  color: var(--danger) !important;
-  font-size: 12px !important;
-  line-height: 1.45 !important;
-}
-.recipe-result {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-.recipe-result > div:not(.trend-series) {
-  display: grid;
-  gap: 2px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--line);
-}
-.recipe-result > div:last-of-type {
-  border: 0;
-}
-.recipe-result small {
-  font-size: 11px;
-  color: var(--muted);
-}
-.recipe-result strong {
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--ink);
-}
-.recipe-result strong i {
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  color: var(--muted);
-}
-.recipe-result > p {
-  margin: 2px 0 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.trend-series {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.trend-series > div {
-  display: grid;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-}
-.trend-series i {
-  font-size: 11px;
-  font-style: normal;
-  color: var(--muted);
-}
-.flood-input {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-}
-.flood-input label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.flood-input > div {
-  display: flex;
-  gap: 6px;
-}
-.flood-input select {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface);
-}
-.flood-input button {
-  flex: none;
-  padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  cursor: pointer;
-}
-.flood-input > small {
-  font-size: 11px;
-  color: var(--muted);
 }
 
 @media (max-width: 1100px) {

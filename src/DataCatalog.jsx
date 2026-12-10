@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { sourceCatalog, sourceIntegrationLabels } from './data/sourceCatalog.js';
-import './DataCatalog.css';
+import { Icon } from './icons.jsx';
 
 const statusLabel = { connector: 'Live in map', catalog: 'Source identified', planned: 'Needs verification' };
 
@@ -28,37 +28,34 @@ export default function DataCatalog() {
 
   return (
     <div className="data-catalog-view">
-      <div className="catalog-overview">
+      <p className="lead">
+        Every source the app knows about: live connectors, documented sources and ideas still to verify, each with its
+        coverage, licence and limits.
+      </p>
+      <dl className="stat-list catalog-counts">
         <div>
-          <span className="catalog-kicker">SOURCE REGISTER / ONE VIEW</span>
-          <h3>Every dataset, in context.</h3>
-          <p>
-            Live connectors, documented sources and unverified ideas are shown together, with their status made clear.
-          </p>
+          <dt>Live in the app</dt>
+          <dd>{counts.connector || 0}</dd>
         </div>
-        <div className="catalog-counts">
-          <span>
-            <b>{counts.connector || 0}</b> live
-          </span>
-          <span>
-            <b>{counts.catalog || 0}</b> identified
-          </span>
-          <span>
-            <b>{counts.planned || 0}</b> to verify
-          </span>
+        <div>
+          <dt>Identified</dt>
+          <dd>{counts.catalog || 0}</dd>
         </div>
-      </div>
+        <div>
+          <dt>To verify</dt>
+          <dd>{counts.planned || 0}</dd>
+        </div>
+      </dl>
       <div className="catalog-toolbar">
-        <label className="catalog-search">
-          <span>⌕</span>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search provider, theme, coverage…"
-            aria-label="Search all data sources"
-          />
-        </label>
-        <div className="catalog-filters" role="group" aria-label="Filter sources by status">
+        <input
+          className="input"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search provider, theme, coverage…"
+          aria-label="Search all data sources"
+        />
+        <div className="segmented" role="group" aria-label="Filter sources by status">
           {[
             ['all', 'All'],
             ['connector', 'Live'],
@@ -73,35 +70,33 @@ export default function DataCatalog() {
       </div>
       <div className="catalog-grid">
         {entries.map(([id, source]) => (
-          <article className={`catalog-item status-${source.integration}`} key={id}>
-            <div className="catalog-item-top">
-              <span className="catalog-kind">{source.resolution.split(/[;·]/)[0]}</span>
-              <span className={`catalog-badge ${source.integration}`}>{statusLabel[source.integration]}</span>
+          <article className="source-card" key={id}>
+            <div className="source-card-head">
+              <h4>{source.provider}</h4>
+              <span className={`source-status status-${source.integration}`}>{statusLabel[source.integration]}</span>
             </div>
-            <h4>{source.provider}</h4>
-            <p className="catalog-coverage">{source.coverage}</p>
-            <div className="catalog-facts">
-              <span>{source.reference}</span>
-              <span>{source.access}</span>
-            </div>
-            <p className="catalog-limit">{source.caveat}</p>
-            <details>
-              <summary>Attribution & integration details</summary>
-              <div>
-                <b>License:</b> {source.license}
+            <span className="source-provider">{source.coverage}</span>
+            <p>{source.caveat}</p>
+            <small className="source-meta">
+              {source.resolution} · {source.access}
+            </small>
+            <details className="catalog-details">
+              <summary>Licence & reference</summary>
+              <p>
+                {source.license}
                 <br />
-                <b>Resolution:</b> {source.resolution}
+                {source.reference}
                 <br />
-                <b>Status:</b> {sourceIntegrationLabels[source.integration]}
-              </div>
+                {sourceIntegrationLabels[source.integration]}
+              </p>
             </details>
-            <a href={source.url} target="_blank" rel="noreferrer">
-              Open source <span>↗</span>
+            <a className="btn ghost" href={source.url} target="_blank" rel="noreferrer">
+              Open source <Icon name="external" size={14} />
             </a>
           </article>
         ))}
       </div>
-      {!entries.length && <p className="catalog-empty">No source matches. Try a different term or status filter.</p>}
+      {!entries.length && <p className="empty">No source matches. Try another term or status.</p>}
     </div>
   );
 }

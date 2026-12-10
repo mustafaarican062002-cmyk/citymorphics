@@ -1,4 +1,4 @@
-const TRANSIT_ENDPOINTS = ['/overpass', '/overpass-alt'];
+import { OVERPASS_ENDPOINTS, overpassError } from './openstreetmap.js';
 const MAX_TRANSIT_AREA_KM2 = 5;
 const ROUTE_TYPES = new Set(['bus', 'tram', 'trolleybus', 'subway', 'train', 'light_rail']);
 
@@ -119,7 +119,7 @@ export async function fetchTransitData(feature) {
   const queries = buildTransitQueries(bounds);
   async function request(query) {
     let lastError;
-    for (const endpoint of TRANSIT_ENDPOINTS) {
+    for (const endpoint of OVERPASS_ENDPOINTS) {
       try {
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -128,12 +128,7 @@ export async function fetchTransitData(feature) {
           signal: AbortSignal.timeout(30000),
         });
         if (!response.ok) {
-          const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
-          throw new Error(
-            response.status === 429
-              ? 'The Overpass query service is busy (429). Try again in a moment.'
-              : `Overpass query failed (${response.status})${detail ? `: ${detail}` : ''}`,
-          );
+          throw await overpassError(response, 'Overpass query');
         }
         return await response.json();
       } catch (error) {

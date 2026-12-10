@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { readVectorFile } from './data/importers.js';
 import { kizilayStudyArea } from './data/realAreas.js';
@@ -17,9 +17,10 @@ import { demView, layerColor } from './map/layerStyle.js';
 import { AirQualityReadout, DataSourceCard, LayerControls, UrbanProfileChart } from './components.jsx';
 import { AccountBar } from './account.jsx';
 import AgePyramid from './AgePyramid.jsx';
-import OpportunityStudio from './OpportunityStudio.jsx';
-import DataCatalog from './DataCatalog.jsx';
-import RenewableEnergyHub from './RenewableEnergyHub.jsx';
+// Panels opened on demand: keep them out of the first download.
+const OpportunityStudio = lazy(() => import('./OpportunityStudio.jsx'));
+const DataCatalog = lazy(() => import('./DataCatalog.jsx'));
+const RenewableEnergyHub = lazy(() => import('./RenewableEnergyHub.jsx'));
 import { Icon } from './icons.jsx';
 import { api, errorText } from './api.js';
 import './style.css';
@@ -1098,619 +1099,627 @@ function App() {
             </button>
           </div>
           <div className="panel-body">
-            {panel === 'layers' && (
-              <>
-                <label className="dropzone">
-                  <Icon name="upload" size={20} />
-                  <span>
-                    <b>{busy ? 'Reading file…' : 'Add GeoJSON or GeoPackage'}</b>
-                    <small>Files stay in this browser until you save the project.</small>
-                  </span>
-                  <input type="file" accept=".geojson,.json,.gpkg" onChange={chooseFile} disabled={busy} />
-                </label>
-                <section className="layer-group">
-                  <h3>
-                    Platform data <span className="count">{platformLayers.length}</span>
-                  </h3>
-                  {layerList(platformLayers)}
-                  {!platformLayers.length && <p className="empty">Layers you load from the Data panel appear here.</p>}
-                </section>
-                <section className="layer-group">
-                  <h3>
-                    Your data <span className="count">{userLayers.length}</span>
-                  </h3>
-                  {layerList(userLayers)}
-                  {!userLayers.length && <p className="empty">No files added yet.</p>}
-                </section>
-                <section className="layer-group">
-                  <h3>
-                    Analysis outputs <span className="count">{resultLayers.length}</span>
-                  </h3>
-                  {layerList(resultLayers)}
-                  {!resultLayers.length && <p className="empty">Results of an analysis appear here.</p>}
-                </section>
-              </>
-            )}
-            {panel === 'area' &&
-              (area ? (
+            <Suspense fallback={<p className="hint">Loading…</p>}>
+              {panel === 'layers' && (
                 <>
-                  <div className="area-card">
-                    <label htmlFor="area-name-input">Area name</label>
-                    <div className="area-name-row">
-                      <input
-                        id="area-name-input"
-                        className="input"
-                        value={areaName}
-                        placeholder="Name this area"
-                        onChange={(e) => setAreaName(e.target.value)}
-                        onBlur={() =>
-                          setArea((v) =>
-                            v
-                              ? {
-                                  ...v,
-                                  feature: {
-                                    ...v.feature,
-                                    properties: { ...v.feature.properties, name: areaName.trim() || 'Study area' },
-                                  },
-                                }
-                              : v,
-                          )
-                        }
-                      />
-                      <button
-                        className="icon-btn"
-                        onClick={clearArea}
-                        aria-label="Remove study area"
-                        title="Remove study area"
-                      >
-                        <Icon name="close" size={18} />
-                      </button>
+                  <label className="dropzone">
+                    <Icon name="upload" size={20} />
+                    <span>
+                      <b>{busy ? 'Reading file…' : 'Add GeoJSON or GeoPackage'}</b>
+                      <small>Files stay in this browser until you save the project.</small>
+                    </span>
+                    <input type="file" accept=".geojson,.json,.gpkg" onChange={chooseFile} disabled={busy} />
+                  </label>
+                  <section className="layer-group">
+                    <h3>
+                      Platform data <span className="count">{platformLayers.length}</span>
+                    </h3>
+                    {layerList(platformLayers)}
+                    {!platformLayers.length && (
+                      <p className="empty">Layers you load from the Data panel appear here.</p>
+                    )}
+                  </section>
+                  <section className="layer-group">
+                    <h3>
+                      Your data <span className="count">{userLayers.length}</span>
+                    </h3>
+                    {layerList(userLayers)}
+                    {!userLayers.length && <p className="empty">No files added yet.</p>}
+                  </section>
+                  <section className="layer-group">
+                    <h3>
+                      Analysis outputs <span className="count">{resultLayers.length}</span>
+                    </h3>
+                    {layerList(resultLayers)}
+                    {!resultLayers.length && <p className="empty">Results of an analysis appear here.</p>}
+                  </section>
+                </>
+              )}
+              {panel === 'area' &&
+                (area ? (
+                  <>
+                    <div className="area-card">
+                      <label htmlFor="area-name-input">Area name</label>
+                      <div className="area-name-row">
+                        <input
+                          id="area-name-input"
+                          className="input"
+                          value={areaName}
+                          placeholder="Name this area"
+                          onChange={(e) => setAreaName(e.target.value)}
+                          onBlur={() =>
+                            setArea((v) =>
+                              v
+                                ? {
+                                    ...v,
+                                    feature: {
+                                      ...v.feature,
+                                      properties: { ...v.feature.properties, name: areaName.trim() || 'Study area' },
+                                    },
+                                  }
+                                : v,
+                            )
+                          }
+                        />
+                        <button
+                          className="icon-btn"
+                          onClick={clearArea}
+                          aria-label="Remove study area"
+                          title="Remove study area"
+                        >
+                          <Icon name="close" size={18} />
+                        </button>
+                      </div>
+                      <p className="area-size">
+                        <span className="num">{area.areaKm2.toFixed(2)} km²</span> · drag the corners on the map to
+                        reshape
+                      </p>
                     </div>
-                    <p className="area-size">
-                      <span className="num">{area.areaKm2.toFixed(2)} km²</span> · drag the corners on the map to
-                      reshape
-                    </p>
-                  </div>
-                  {go('data')}
-                  <button className="btn ghost block" onClick={startArea}>
-                    <Icon name="area" size={16} /> Draw a different area
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="lead">Choose the boundary you want to study. Sources load data only for this area.</p>
-                  <button className="btn primary block" onClick={useKizilayArea}>
-                    <Icon name="pin" size={16} /> Start from Kızılay, Ankara
-                  </button>
-                  <button className="btn secondary block" onClick={startArea}>
-                    <Icon name="area" size={16} /> Draw a study area
-                  </button>
-                  <p className="hint">
-                    Rectangle or polygon · up to 25 km² and 20 corners. The boundary is sent to a data provider only
-                    when you load its data.
-                  </p>
-                </>
-              ))}
-            {panel === 'data' && (
-              <>
-                {area ? (
-                  <p className="context-line">
-                    <Icon name="area" size={16} />
-                    <b>{areaLabel}</b>
-                    <span className="num">{area.areaKm2.toFixed(2)} km²</span>
-                  </p>
-                ) : (
-                  <div className="notice">
-                    <p>Sources need a study area.</p>
-                    {go('area')}
-                  </div>
-                )}
-                <div className="theme-tabs" role="tablist" aria-label="Data themes">
-                  {THEMES.map((t) => (
-                    <button
-                      key={t.id}
-                      role="tab"
-                      aria-selected={dataCategory === t.id}
-                      className={dataCategory === t.id ? 'active' : ''}
-                      onClick={() => setDataCategory(t.id)}
-                    >
-                      {t.label}
+                    {go('data')}
+                    <button className="btn ghost block" onClick={startArea}>
+                      <Icon name="area" size={16} /> Draw a different area
                     </button>
-                  ))}
-                </div>
-                <div className="theme-head">
-                  <h3>{theme.question}</h3>
-                  <span className="count">{theme.count} sources</span>
-                </div>
-                {dataCategory === 'built' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="microsoft-buildings"
-                      title="Building footprints"
-                      provider="Microsoft · Global ML"
-                      description="Download building outlines for this boundary and use them in Building Density and Coverage."
-                      meta="Footprints · area-specific download · attribution included"
-                      status={sourceStatusFor('microsoft-buildings', osmBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadOsmBuildings}>
-                          {osmBusy ? 'Loading footprints…' : 'Add buildings to map'}
-                        </button>
-                      }
-                      disabled={!area || osmBusy}
-                    />
+                  </>
+                ) : (
+                  <>
+                    <p className="lead">Choose the boundary you want to study. Sources load data only for this area.</p>
+                    <button className="btn primary block" onClick={useKizilayArea}>
+                      <Icon name="pin" size={16} /> Start from Kızılay, Ankara
+                    </button>
+                    <button className="btn secondary block" onClick={startArea}>
+                      <Icon name="area" size={16} /> Draw a study area
+                    </button>
+                    <p className="hint">
+                      Rectangle or polygon · up to 25 km² and 20 corners. The boundary is sent to a data provider only
+                      when you load its data.
+                    </p>
+                  </>
+                ))}
+              {panel === 'data' && (
+                <>
+                  {area ? (
+                    <p className="context-line">
+                      <Icon name="area" size={16} />
+                      <b>{areaLabel}</b>
+                      <span className="num">{area.areaKm2.toFixed(2)} km²</span>
+                    </p>
+                  ) : (
+                    <div className="notice">
+                      <p>Sources need a study area.</p>
+                      {go('area')}
+                    </div>
+                  )}
+                  <div className="theme-tabs" role="tablist" aria-label="Data themes">
+                    {THEMES.map((t) => (
+                      <button
+                        key={t.id}
+                        role="tab"
+                        aria-selected={dataCategory === t.id}
+                        className={dataCategory === t.id ? 'active' : ''}
+                        onClick={() => setDataCategory(t.id)}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
                   </div>
-                )}
-                {dataCategory === 'people' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="worldpop-profile"
-                      title="Age & population profile"
-                      provider="WorldPop · modelled estimate"
-                      description="Estimate population totals and age groups within the drawn boundary."
-                      meta="2025 · approx. 100 m · model estimate, not a census"
-                      status={sourceStatusFor('worldpop-profile', worldPopBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadWorldPopProfile}>
-                          {worldPopBusy ? 'Loading estimates…' : 'Add population profile'}
-                        </button>
-                      }
-                      disabled={!area || worldPopBusy}
-                    />
-                    <DataSourceCard
-                      sourceId="tuik-neighborhoods"
-                      title="Neighborhood population"
-                      provider="TÜİK ADNKS 2025 · Ankara"
-                      description="Official neighborhood population totals shown with available map boundaries."
-                      meta={populationRelease || 'Neighborhood values \xB7 boundary match may be approximate'}
-                      status={sourceStatusFor('tuik-neighborhoods', populationBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadNeighborhoodPopulation}>
-                          {populationBusy ? 'Loading T\xDCİK data…' : 'Add district population layer'}
-                        </button>
-                      }
-                      disabled={!districts.length || populationBusy}
-                    >
-                      <label className="field-label" htmlFor="catalog-district">
-                        District
-                      </label>
-                      <select
-                        id="catalog-district"
-                        className="input"
-                        value={districtId}
-                        onChange={(event) => setDistrictId(event.target.value)}
+                  <div className="theme-head">
+                    <h3>{theme.question}</h3>
+                    <span className="count">{theme.count} sources</span>
+                  </div>
+                  {dataCategory === 'built' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="microsoft-buildings"
+                        title="Building footprints"
+                        provider="Microsoft · Global ML"
+                        description="Download building outlines for this boundary and use them in Building Density and Coverage."
+                        meta="Footprints · area-specific download · attribution included"
+                        status={sourceStatusFor('microsoft-buildings', osmBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadOsmBuildings}>
+                            {osmBusy ? 'Loading footprints…' : 'Add buildings to map'}
+                          </button>
+                        }
+                        disabled={!area || osmBusy}
+                      />
+                    </div>
+                  )}
+                  {dataCategory === 'people' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="worldpop-profile"
+                        title="Age & population profile"
+                        provider="WorldPop · modelled estimate"
+                        description="Estimate population totals and age groups within the drawn boundary."
+                        meta="2025 · approx. 100 m · model estimate, not a census"
+                        status={sourceStatusFor('worldpop-profile', worldPopBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadWorldPopProfile}>
+                            {worldPopBusy ? 'Loading estimates…' : 'Add population profile'}
+                          </button>
+                        }
+                        disabled={!area || worldPopBusy}
+                      />
+                      <DataSourceCard
+                        sourceId="tuik-neighborhoods"
+                        title="Neighborhood population"
+                        provider="TÜİK ADNKS 2025 · Ankara"
+                        description="Official neighborhood population totals shown with available map boundaries."
+                        meta={populationRelease || 'Neighborhood values \xB7 boundary match may be approximate'}
+                        status={sourceStatusFor('tuik-neighborhoods', populationBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadNeighborhoodPopulation}>
+                            {populationBusy ? 'Loading T\xDCİK data…' : 'Add district population layer'}
+                          </button>
+                        }
                         disabled={!districts.length || populationBusy}
                       >
-                        {districts.map((item) => (
-                          <option key={item.osm_id} value={item.osm_id}>
-                            {item.ad}
-                          </option>
-                        ))}
-                      </select>
-                      <small className="source-inline-status">{populationStatus}</small>
-                    </DataSourceCard>
-                    <DataSourceCard
-                      sourceId="tuik-ses"
-                      title="Socioeconomic level"
-                      provider="TÜİK · SES 2023"
-                      description="Import the official district table in Analysis and view the reported score or class shares."
-                      meta="District context only · CSV import · not neighborhood-level"
-                      status={sourceStatusFor('tuik-ses')}
-                      available
-                      action={
-                        <button className="btn secondary" onClick={() => setPanel('analysis')}>
-                          Open SES analysis <Icon name="arrowRight" size={14} />
-                        </button>
-                      }
-                    />
-                  </div>
-                )}
-                {dataCategory === 'mobility' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="openstreetmap-context"
-                      title="Street & local services"
-                      provider="OpenStreetMap · Overpass"
-                      description="Load mapped roads, paths, parks and nearby schools, clinics, pharmacies and other public places."
-                      meta={
-                        osmContextBusy
-                          ? 'Querying the study area…'
-                          : 'OSM coverage varies by place \xB7 up to 5 km\xB2 per request'
-                      }
-                      status={sourceStatusFor('openstreetmap-context', osmContextBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadOsmContext}>
-                          {osmContextBusy ? 'Loading map data…' : 'Add streets & places'}
-                        </button>
-                      }
-                      disabled={!area || area.areaKm2 > 5 || osmContextBusy}
-                    />
-                    <DataSourceCard
-                      sourceId="osm-transit"
-                      title="Transit stops & routes"
-                      provider="OpenStreetMap · Overpass"
-                      description="Load mapped transit stops and route geometry for the selected area."
-                      meta={
-                        transitBusy
-                          ? 'Querying the study area…'
-                          : 'Mapped OSM data \xB7 no schedules \xB7 up to 5 km\xB2 per request'
-                      }
-                      status={sourceStatusFor('osm-transit', transitBusy)}
-                      available
-                      action={
-                        <button
-                          className="btn primary"
-                          onClick={loadTransit}
-                          disabled={!area || area.areaKm2 > 5 || transitBusy}
+                        <label className="field-label" htmlFor="catalog-district">
+                          District
+                        </label>
+                        <select
+                          id="catalog-district"
+                          className="input"
+                          value={districtId}
+                          onChange={(event) => setDistrictId(event.target.value)}
+                          disabled={!districts.length || populationBusy}
                         >
-                          {transitBusy ? 'Loading transit data…' : 'Show stops & routes'}
-                        </button>
-                      }
-                      disabled={!area || area.areaKm2 > 5 || transitBusy}
-                    />
-                  </div>
-                )}
-                {dataCategory === 'nature' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="copernicus-imperviousness-2024"
-                      title="Imperviousness density"
-                      provider="Copernicus Land Monitoring · 2024"
-                      description="Map the percentage of sealed surfaces in each 10 m pixel across Europe."
-                      meta="10 m · 2024 · visual WMS overlay; area statistics are not calculated yet"
-                      status={sourceStatusFor('copernicus-imperviousness-2024', copernicusBusy)}
-                      available
-                      action={
-                        <button
-                          className="btn primary"
-                          onClick={addCopernicusImperviousness}
-                          disabled={!area || copernicusBusy}
-                        >
-                          {copernicusBusy ? 'Checking service…' : 'Show on map'}
-                        </button>
-                      }
-                    />
-                    <DataSourceCard
-                      sourceId="copernicus-impervious-built-up-2024"
-                      title="Impervious built-up"
-                      provider="Copernicus Land Monitoring · 2024"
-                      description="Show pixels classified as built-up within the sealed-surface footprint."
-                      meta="10 m · Europe · binary built-up presence; distinct from building footprints"
-                      status={sourceStatusFor('copernicus-impervious-built-up-2024', copernicusBusy)}
-                      available
-                      action={
-                        <button
-                          className="btn primary"
-                          onClick={addCopernicusBuiltUp}
-                          disabled={!area || copernicusBusy}
-                        >
-                          {copernicusBusy ? 'Checking service…' : 'Show built-up layer'}
-                        </button>
-                      }
-                    />
-                    <DataSourceCard
-                      sourceId="copernicus-tree-cover"
-                      title="Tree cover density"
-                      provider="Copernicus Land Monitoring"
-                      description="European tree canopy density is available as a separate high-resolution product."
-                      meta="10 m · annual product series through 2023 · catalogue link; map connector not added yet"
-                      status={sourceStatusFor('copernicus-tree-cover')}
-                      action={
-                        <a
-                          className="btn secondary"
-                          href="https://land.copernicus.eu/en/products/high-resolution-layer-forests-and-tree-cover?tab=tree_cover_density"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          View Copernicus product <Icon name="external" size={14} />
-                        </a>
-                      }
-                    />
-                    <DataSourceCard
-                      sourceId="urban-atlas-2021"
-                      title="Urban Atlas land use"
-                      provider="Copernicus Land Monitoring · 2021"
-                      description="Urban and rural land-use classes, including public and private green urban areas, for covered functional urban areas."
-                      meta="Vector data · 2021 · Ankara coverage must be confirmed in the product download/viewer"
-                      status={sourceStatusFor('urban-atlas-2021')}
-                      action={
-                        <a
-                          className="btn secondary"
-                          href="https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2021"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          View Urban Atlas <Icon name="external" size={14} />
-                        </a>
-                      }
-                    />
-                  </div>
-                )}
-                {dataCategory === 'climate' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="cams-air-quality"
-                      title="Air quality model"
-                      provider="Open-Meteo · CAMS"
-                      description="Show the latest modelled air-quality estimate at the centre of the selected area. No API key needed."
-                      meta="European model grid · approx. 11 km · not a physical monitoring station"
-                      status={sourceStatusFor('cams-air-quality', airQualityBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadModeledAirQuality}>
-                          {airQualityBusy ? 'Loading estimate…' : 'Show air quality estimate'}
-                        </button>
-                      }
-                      disabled={!area || airQualityBusy}
-                    >
-                      {airQualityStatus && <small className="source-inline-status">{airQualityStatus}</small>}
-                      {airQualityLayer && <AirQualityReadout layer={airQualityLayer} />}
-                    </DataSourceCard>
-                    <DataSourceCard
-                      sourceId="dem-elevation"
-                      title="Elevation & slope"
-                      provider="Copernicus DEM GLO-90 · Open-Meteo"
-                      description="Load elevation samples for this boundary and switch the map between elevation, slope, aspect and hillshade."
-                      meta="Global · 90 m source grid · no API key · sample spacing adapts to area size"
-                      status={sourceStatusFor('dem-elevation', elevationBusy)}
-                      available
-                      action={
-                        <button className="btn primary" onClick={loadElevation}>
-                          {elevationBusy
-                            ? 'Loading elevation…'
-                            : demLayer
-                              ? 'Refresh terrain analysis'
-                              : 'Load DEM & analyse'}
-                        </button>
-                      }
-                      disabled={!area || elevationBusy}
-                    >
-                      {demLayer && (
-                        <div className="dem-summary">
-                          <dl className="stat-list">
-                            <div>
-                              <dt>Elevation range</dt>
-                              <dd className="num">
-                                {Math.round(demLayer.demSummary.minElevation)}–
-                                {Math.round(demLayer.demSummary.maxElevation)} m
-                              </dd>
+                          {districts.map((item) => (
+                            <option key={item.osm_id} value={item.osm_id}>
+                              {item.ad}
+                            </option>
+                          ))}
+                        </select>
+                        <small className="source-inline-status">{populationStatus}</small>
+                      </DataSourceCard>
+                      <DataSourceCard
+                        sourceId="tuik-ses"
+                        title="Socioeconomic level"
+                        provider="TÜİK · SES 2023"
+                        description="Import the official district table in Analysis and view the reported score or class shares."
+                        meta="District context only · CSV import · not neighborhood-level"
+                        status={sourceStatusFor('tuik-ses')}
+                        available
+                        action={
+                          <button className="btn secondary" onClick={() => setPanel('analysis')}>
+                            Open SES analysis <Icon name="arrowRight" size={14} />
+                          </button>
+                        }
+                      />
+                    </div>
+                  )}
+                  {dataCategory === 'mobility' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="openstreetmap-context"
+                        title="Street & local services"
+                        provider="OpenStreetMap · Overpass"
+                        description="Load mapped roads, paths, parks and nearby schools, clinics, pharmacies and other public places."
+                        meta={
+                          osmContextBusy
+                            ? 'Querying the study area…'
+                            : 'OSM coverage varies by place \xB7 up to 5 km\xB2 per request'
+                        }
+                        status={sourceStatusFor('openstreetmap-context', osmContextBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadOsmContext}>
+                            {osmContextBusy ? 'Loading map data…' : 'Add streets & places'}
+                          </button>
+                        }
+                        disabled={!area || area.areaKm2 > 5 || osmContextBusy}
+                      />
+                      <DataSourceCard
+                        sourceId="osm-transit"
+                        title="Transit stops & routes"
+                        provider="OpenStreetMap · Overpass"
+                        description="Load mapped transit stops and route geometry for the selected area."
+                        meta={
+                          transitBusy
+                            ? 'Querying the study area…'
+                            : 'Mapped OSM data \xB7 no schedules \xB7 up to 5 km\xB2 per request'
+                        }
+                        status={sourceStatusFor('osm-transit', transitBusy)}
+                        available
+                        action={
+                          <button
+                            className="btn primary"
+                            onClick={loadTransit}
+                            disabled={!area || area.areaKm2 > 5 || transitBusy}
+                          >
+                            {transitBusy ? 'Loading transit data…' : 'Show stops & routes'}
+                          </button>
+                        }
+                        disabled={!area || area.areaKm2 > 5 || transitBusy}
+                      />
+                    </div>
+                  )}
+                  {dataCategory === 'nature' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="copernicus-imperviousness-2024"
+                        title="Imperviousness density"
+                        provider="Copernicus Land Monitoring · 2024"
+                        description="Map the percentage of sealed surfaces in each 10 m pixel across Europe."
+                        meta="10 m · 2024 · visual WMS overlay; area statistics are not calculated yet"
+                        status={sourceStatusFor('copernicus-imperviousness-2024', copernicusBusy)}
+                        available
+                        action={
+                          <button
+                            className="btn primary"
+                            onClick={addCopernicusImperviousness}
+                            disabled={!area || copernicusBusy}
+                          >
+                            {copernicusBusy ? 'Checking service…' : 'Show on map'}
+                          </button>
+                        }
+                      />
+                      <DataSourceCard
+                        sourceId="copernicus-impervious-built-up-2024"
+                        title="Impervious built-up"
+                        provider="Copernicus Land Monitoring · 2024"
+                        description="Show pixels classified as built-up within the sealed-surface footprint."
+                        meta="10 m · Europe · binary built-up presence; distinct from building footprints"
+                        status={sourceStatusFor('copernicus-impervious-built-up-2024', copernicusBusy)}
+                        available
+                        action={
+                          <button
+                            className="btn primary"
+                            onClick={addCopernicusBuiltUp}
+                            disabled={!area || copernicusBusy}
+                          >
+                            {copernicusBusy ? 'Checking service…' : 'Show built-up layer'}
+                          </button>
+                        }
+                      />
+                      <DataSourceCard
+                        sourceId="copernicus-tree-cover"
+                        title="Tree cover density"
+                        provider="Copernicus Land Monitoring"
+                        description="European tree canopy density is available as a separate high-resolution product."
+                        meta="10 m · annual product series through 2023 · catalogue link; map connector not added yet"
+                        status={sourceStatusFor('copernicus-tree-cover')}
+                        action={
+                          <a
+                            className="btn secondary"
+                            href="https://land.copernicus.eu/en/products/high-resolution-layer-forests-and-tree-cover?tab=tree_cover_density"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            View Copernicus product <Icon name="external" size={14} />
+                          </a>
+                        }
+                      />
+                      <DataSourceCard
+                        sourceId="urban-atlas-2021"
+                        title="Urban Atlas land use"
+                        provider="Copernicus Land Monitoring · 2021"
+                        description="Urban and rural land-use classes, including public and private green urban areas, for covered functional urban areas."
+                        meta="Vector data · 2021 · Ankara coverage must be confirmed in the product download/viewer"
+                        status={sourceStatusFor('urban-atlas-2021')}
+                        action={
+                          <a
+                            className="btn secondary"
+                            href="https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2021"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            View Urban Atlas <Icon name="external" size={14} />
+                          </a>
+                        }
+                      />
+                    </div>
+                  )}
+                  {dataCategory === 'climate' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="cams-air-quality"
+                        title="Air quality model"
+                        provider="Open-Meteo · CAMS"
+                        description="Show the latest modelled air-quality estimate at the centre of the selected area. No API key needed."
+                        meta="European model grid · approx. 11 km · not a physical monitoring station"
+                        status={sourceStatusFor('cams-air-quality', airQualityBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadModeledAirQuality}>
+                            {airQualityBusy ? 'Loading estimate…' : 'Show air quality estimate'}
+                          </button>
+                        }
+                        disabled={!area || airQualityBusy}
+                      >
+                        {airQualityStatus && <small className="source-inline-status">{airQualityStatus}</small>}
+                        {airQualityLayer && <AirQualityReadout layer={airQualityLayer} />}
+                      </DataSourceCard>
+                      <DataSourceCard
+                        sourceId="dem-elevation"
+                        title="Elevation & slope"
+                        provider="Copernicus DEM GLO-90 · Open-Meteo"
+                        description="Load elevation samples for this boundary and switch the map between elevation, slope, aspect and hillshade."
+                        meta="Global · 90 m source grid · no API key · sample spacing adapts to area size"
+                        status={sourceStatusFor('dem-elevation', elevationBusy)}
+                        available
+                        action={
+                          <button className="btn primary" onClick={loadElevation}>
+                            {elevationBusy
+                              ? 'Loading elevation…'
+                              : demLayer
+                                ? 'Refresh terrain analysis'
+                                : 'Load DEM & analyse'}
+                          </button>
+                        }
+                        disabled={!area || elevationBusy}
+                      >
+                        {demLayer && (
+                          <div className="dem-summary">
+                            <dl className="stat-list">
+                              <div>
+                                <dt>Elevation range</dt>
+                                <dd className="num">
+                                  {Math.round(demLayer.demSummary.minElevation)}–
+                                  {Math.round(demLayer.demSummary.maxElevation)} m
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Mean elevation</dt>
+                                <dd className="num">{Math.round(demLayer.demSummary.meanElevation)} m</dd>
+                              </div>
+                              <div>
+                                <dt>Mean slope</dt>
+                                <dd className="num">{demLayer.demSummary.meanSlope.toFixed(1)}°</dd>
+                              </div>
+                              <div>
+                                <dt>Samples · spacing</dt>
+                                <dd className="num">
+                                  {demLayer.demSummary.sampleCount} · ~{demLayer.demSummary.sampleSpacingMeters} m
+                                </dd>
+                              </div>
+                            </dl>
+                            <div className="segmented" role="group" aria-label="Terrain view">
+                              {['elevation', 'slope', 'aspect', 'hillshade'].map((v) => (
+                                <button
+                                  key={v}
+                                  className={
+                                    (demLayer.style?.demView || demLayer.displayMode || 'elevation') === v
+                                      ? 'active'
+                                      : ''
+                                  }
+                                  onClick={() => updateLayerStyle(demLayer.id, { demView: v })}
+                                >
+                                  {v[0].toUpperCase() + v.slice(1)}
+                                </button>
+                              ))}
                             </div>
-                            <div>
-                              <dt>Mean elevation</dt>
-                              <dd className="num">{Math.round(demLayer.demSummary.meanElevation)} m</dd>
-                            </div>
-                            <div>
-                              <dt>Mean slope</dt>
-                              <dd className="num">{demLayer.demSummary.meanSlope.toFixed(1)}°</dd>
-                            </div>
-                            <div>
-                              <dt>Samples · spacing</dt>
-                              <dd className="num">
-                                {demLayer.demSummary.sampleCount} · ~{demLayer.demSummary.sampleSpacingMeters} m
-                              </dd>
-                            </div>
-                          </dl>
-                          <div className="segmented" role="group" aria-label="Terrain view">
-                            {['elevation', 'slope', 'aspect', 'hillshade'].map((v) => (
-                              <button
-                                key={v}
-                                className={
-                                  (demLayer.style?.demView || demLayer.displayMode || 'elevation') === v ? 'active' : ''
-                                }
-                                onClick={() => updateLayerStyle(demLayer.id, { demView: v })}
-                              >
-                                {v[0].toUpperCase() + v.slice(1)}
-                              </button>
-                            ))}
+                            <small className="hint">
+                              Indicative neighborhood-scale samples, not parcel or engineering data. Open-Meteo +
+                              Copernicus attribution required.
+                            </small>
                           </div>
-                          <small className="hint">
-                            Indicative neighborhood-scale samples, not parcel or engineering data. Open-Meteo +
-                            Copernicus attribution required.
-                          </small>
-                        </div>
-                      )}
-                    </DataSourceCard>
+                        )}
+                      </DataSourceCard>
+                    </div>
+                  )}
+                  {dataCategory === 'planning' && (
+                    <div className="source-list">
+                      <DataSourceCard
+                        sourceId="abb-gathering-places"
+                        title="Emergency gathering places"
+                        provider="Ankara Metropolitan Municipality"
+                        description="Official gathering-area map service for Ankara, subject to service access and reuse terms."
+                        meta="Municipal map service · endpoint review needed"
+                        status={sourceStatusFor('abb-gathering-places')}
+                        action={
+                          <button className="btn secondary" disabled>
+                            Service connector planned
+                          </button>
+                        }
+                      />
+                      <DataSourceCard
+                        sourceId="abb-city-services"
+                        title="Plans & city services"
+                        provider="ABB City Guide · Plan Askı"
+                        description="Local planning notices, addresses and public service locations from municipal map services."
+                        meta="Access format and reuse terms need checking"
+                        status={sourceStatusFor('abb-city-services')}
+                        action={
+                          <button className="btn secondary" disabled>
+                            Service connector planned
+                          </button>
+                        }
+                      />
+                    </div>
+                  )}
+                  {dataCategory === 'energy' && <RenewableEnergyHub area={area} onAddLayer={addOrReplaceLayer} />}
+                  <p className="hint with-icon">
+                    <Icon name="info" size={16} /> Unavailable data stays marked as unavailable; it is never shown as a
+                    zero. Each connected layer keeps its source, date, scale and method.
+                  </p>
+                </>
+              )}
+              {panel === 'analysis' && (
+                <>
+                  <div className="field">
+                    <label className="field-label" htmlFor="analysis-layer">
+                      Building layer
+                    </label>
+                    <select
+                      id="analysis-layer"
+                      className="input"
+                      value={selected}
+                      onChange={(e) => setSelected(e.target.value)}
+                      disabled={!analysisLayers.length}
+                    >
+                      {!analysisLayers.length && <option value="">No building layer yet</option>}
+                      {analysisLayers.map((l) => (
+                        <option value={l.id} key={l.id}>
+                          {l.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                )}
-                {dataCategory === 'planning' && (
-                  <div className="source-list">
-                    <DataSourceCard
-                      sourceId="abb-gathering-places"
-                      title="Emergency gathering places"
-                      provider="Ankara Metropolitan Municipality"
-                      description="Official gathering-area map service for Ankara, subject to service access and reuse terms."
-                      meta="Municipal map service · endpoint review needed"
-                      status={sourceStatusFor('abb-gathering-places')}
-                      action={
-                        <button className="btn secondary" disabled>
-                          Service connector planned
-                        </button>
-                      }
-                    />
-                    <DataSourceCard
-                      sourceId="abb-city-services"
-                      title="Plans & city services"
-                      provider="ABB City Guide · Plan Askı"
-                      description="Local planning notices, addresses and public service locations from municipal map services."
-                      meta="Access format and reuse terms need checking"
-                      status={sourceStatusFor('abb-city-services')}
-                      action={
-                        <button className="btn secondary" disabled>
-                          Service connector planned
-                        </button>
-                      }
-                    />
-                  </div>
-                )}
-                {dataCategory === 'energy' && <RenewableEnergyHub area={area} onAddLayer={addOrReplaceLayer} />}
-                <p className="hint with-icon">
-                  <Icon name="info" size={16} /> Unavailable data stays marked as unavailable; it is never shown as a
-                  zero. Each connected layer keeps its source, date, scale and method.
-                </p>
-              </>
-            )}
-            {panel === 'analysis' && (
-              <>
-                <div className="field">
-                  <label className="field-label" htmlFor="analysis-layer">
-                    Building layer
-                  </label>
-                  <select
-                    id="analysis-layer"
-                    className="input"
-                    value={selected}
-                    onChange={(e) => setSelected(e.target.value)}
-                    disabled={!analysisLayers.length}
-                  >
-                    {!analysisLayers.length && <option value="">No building layer yet</option>}
-                    {analysisLayers.map((l) => (
-                      <option value={l.id} key={l.id}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <button className="btn primary block" onClick={runAnalysis}>
-                  <Icon name="analysis" size={16} /> Run Building Density
-                </button>
-                {analysis ? (
-                  <>
-                    <section className="result-block">
-                      <h3>Building density</h3>
-                      <dl className="stat-list">
-                        <div>
-                          <dt>Buildings in area</dt>
-                          <dd className="num">
-                            {analysis.count == null ? '—' : analysis.count.toLocaleString('en-US')}
-                          </dd>
-                          <small>{analysis.layerName}</small>
-                        </div>
-                        <div>
-                          <dt>Study area</dt>
-                          <dd className="num">{analysis.areaKm2 ? analysis.areaKm2.toFixed(2) + ' km²' : '—'}</dd>
-                          <small>{analysis.areaKm2 ? 'Polygon area (spherical)' : 'Draw an area to calculate'}</small>
-                        </div>
-                        <div className="is-key">
-                          <dt>Building density</dt>
-                          <dd className="num">
-                            {analysis.densityKm2 !== null ? analysis.densityKm2.toFixed(0) + ' /km²' : '—'}
-                          </dd>
-                          <small>
-                            {analysis.densityKm2 !== null ? 'Buildings per square kilometre' : 'Requires a study area'}
-                          </small>
-                        </div>
-                        <div>
-                          <dt>Building coverage</dt>
-                          <dd className="num">
-                            {analysis.coveragePercent !== null && analysis.coveragePercent !== void 0
-                              ? analysis.coveragePercent.toFixed(2) + ' %'
-                              : '—'}
-                          </dd>
-                          <small>
-                            {analysis.footprintAreaKm2 !== null && analysis.footprintAreaKm2 !== void 0
-                              ? `${analysis.footprintAreaKm2.toFixed(3)} km\xB2 footprint area`
-                              : analysis.areaKm2
-                                ? 'Requires polygon building footprints'
-                                : 'Draw an area to calculate'}
-                          </small>
-                        </div>
-                      </dl>
-                    </section>
-                    {analysis.populationProfile && (
+                  <button className="btn primary block" onClick={runAnalysis}>
+                    <Icon name="analysis" size={16} /> Run Building Density
+                  </button>
+                  {analysis ? (
+                    <>
                       <section className="result-block">
-                        <h3>Population (WorldPop estimate)</h3>
+                        <h3>Building density</h3>
                         <dl className="stat-list">
                           <div>
-                            <dt>Estimated population</dt>
+                            <dt>Buildings in area</dt>
                             <dd className="num">
-                              {Math.round(analysis.populationProfile.totalPopulation).toLocaleString('en-US')}
+                              {analysis.count == null ? '—' : analysis.count.toLocaleString('en-US')}
                             </dd>
+                            <small>{analysis.layerName}</small>
                           </div>
                           <div>
-                            <dt>Population density</dt>
+                            <dt>Study area</dt>
+                            <dd className="num">{analysis.areaKm2 ? analysis.areaKm2.toFixed(2) + ' km²' : '—'}</dd>
+                            <small>{analysis.areaKm2 ? 'Polygon area (spherical)' : 'Draw an area to calculate'}</small>
+                          </div>
+                          <div className="is-key">
+                            <dt>Building density</dt>
                             <dd className="num">
-                              {Math.round(analysis.populationProfile.populationDensity).toLocaleString('en-US')} /km²
+                              {analysis.densityKm2 !== null ? analysis.densityKm2.toFixed(0) + ' /km²' : '—'}
                             </dd>
+                            <small>
+                              {analysis.densityKm2 !== null
+                                ? 'Buildings per square kilometre'
+                                : 'Requires a study area'}
+                            </small>
                           </div>
                           <div>
-                            <dt>Ages 0–19</dt>
-                            <dd className="num">{analysis.populationProfile.youthShare.toFixed(1)} %</dd>
-                          </div>
-                          <div>
-                            <dt>Ages 65+</dt>
-                            <dd className="num">{analysis.populationProfile.olderShare.toFixed(1)} %</dd>
+                            <dt>Building coverage</dt>
+                            <dd className="num">
+                              {analysis.coveragePercent !== null && analysis.coveragePercent !== void 0
+                                ? analysis.coveragePercent.toFixed(2) + ' %'
+                                : '—'}
+                            </dd>
+                            <small>
+                              {analysis.footprintAreaKm2 !== null && analysis.footprintAreaKm2 !== void 0
+                                ? `${analysis.footprintAreaKm2.toFixed(3)} km\xB2 footprint area`
+                                : analysis.areaKm2
+                                  ? 'Requires polygon building footprints'
+                                  : 'Draw an area to calculate'}
+                            </small>
                           </div>
                         </dl>
-                        <p className="hint">
-                          Modeled estimate · {analysis.populationProfile.source} · {analysis.populationProfile.year} ·
-                          WorldPop · CC BY 4.0
-                        </p>
                       </section>
-                    )}
-                    <AgePyramid profile={analysis.populationProfile} />
+                      {analysis.populationProfile && (
+                        <section className="result-block">
+                          <h3>Population (WorldPop estimate)</h3>
+                          <dl className="stat-list">
+                            <div>
+                              <dt>Estimated population</dt>
+                              <dd className="num">
+                                {Math.round(analysis.populationProfile.totalPopulation).toLocaleString('en-US')}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Population density</dt>
+                              <dd className="num">
+                                {Math.round(analysis.populationProfile.populationDensity).toLocaleString('en-US')} /km²
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Ages 0–19</dt>
+                              <dd className="num">{analysis.populationProfile.youthShare.toFixed(1)} %</dd>
+                            </div>
+                            <div>
+                              <dt>Ages 65+</dt>
+                              <dd className="num">{analysis.populationProfile.olderShare.toFixed(1)} %</dd>
+                            </div>
+                          </dl>
+                          <p className="hint">
+                            Modeled estimate · {analysis.populationProfile.source} · {analysis.populationProfile.year} ·
+                            WorldPop · CC BY 4.0
+                          </p>
+                        </section>
+                      )}
+                      <AgePyramid profile={analysis.populationProfile} />
+                      <div className="button-row">
+                        <button className="btn secondary" onClick={exportFootprints}>
+                          <Icon name="download" size={16} /> Footprints GeoJSON
+                        </button>
+                        <button className="btn secondary" onClick={exportSummary}>
+                          <Icon name="download" size={16} /> Summary CSV
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="empty-state">
+                      <p>
+                        Load building footprints from <b>Data → Built form</b>, or add your own building file under
+                        Layers, then run the analysis.
+                      </p>
+                      {go('data')}
+                    </div>
+                  )}
+                  <p className="hint">
+                    Method: building count ÷ study area, plus clipped footprint area ÷ study area. Overlapping
+                    footprints may be counted twice; buildings are features with a <code>building</code> attribute.
+                    Results are approximate.
+                  </p>
+                  <OpportunityStudio
+                    area={area}
+                    layers={layers}
+                    onAddLayer={addOrReplaceLayer}
+                    onImportData={() => dataInputRef.current?.click()}
+                  />
+                </>
+              )}
+              {panel === 'catalog' && <DataCatalog />}
+              {panel === 'compare' &&
+                (comparison.length > 0 ? (
+                  <>
+                    <UrbanProfileChart items={comparison} />
                     <div className="button-row">
-                      <button className="btn secondary" onClick={exportFootprints}>
-                        <Icon name="download" size={16} /> Footprints GeoJSON
+                      <button className="btn secondary" onClick={startArea}>
+                        <Icon name="plus" size={16} /> Add another area
                       </button>
-                      <button className="btn secondary" onClick={exportSummary}>
-                        <Icon name="download" size={16} /> Summary CSV
+                      <button className="btn ghost" onClick={() => setComparison([])}>
+                        Clear comparison
                       </button>
                     </div>
+                    <p className="hint">Spoke lengths compare the saved areas; values keep their original units.</p>
                   </>
                 ) : (
                   <div className="empty-state">
                     <p>
-                      Load building footprints from <b>Data → Built form</b>, or add your own building file under
-                      Layers, then run the analysis.
+                      Every area you analyse is added here as a six-axis signature, so you can compare neighbourhoods
+                      side by side.
                     </p>
-                    {go('data')}
+                    <ol className="steps">
+                      <li>Choose and name a study area</li>
+                      <li>Load its building footprints</li>
+                      <li>Run Building Density</li>
+                    </ol>
+                    {go(area ? 'data' : 'area')}
                   </div>
-                )}
-                <p className="hint">
-                  Method: building count ÷ study area, plus clipped footprint area ÷ study area. Overlapping footprints
-                  may be counted twice; buildings are features with a <code>building</code> attribute. Results are
-                  approximate.
-                </p>
-                <OpportunityStudio
-                  area={area}
-                  layers={layers}
-                  onAddLayer={addOrReplaceLayer}
-                  onImportData={() => dataInputRef.current?.click()}
-                />
-              </>
-            )}
-            {panel === 'catalog' && <DataCatalog />}
-            {panel === 'compare' &&
-              (comparison.length > 0 ? (
-                <>
-                  <UrbanProfileChart items={comparison} />
-                  <div className="button-row">
-                    <button className="btn secondary" onClick={startArea}>
-                      <Icon name="plus" size={16} /> Add another area
-                    </button>
-                    <button className="btn ghost" onClick={() => setComparison([])}>
-                      Clear comparison
-                    </button>
-                  </div>
-                  <p className="hint">Spoke lengths compare the saved areas; values keep their original units.</p>
-                </>
-              ) : (
-                <div className="empty-state">
-                  <p>
-                    Every area you analyse is added here as a six-axis signature, so you can compare neighbourhoods side
-                    by side.
-                  </p>
-                  <ol className="steps">
-                    <li>Choose and name a study area</li>
-                    <li>Load its building footprints</li>
-                    <li>Run Building Density</li>
-                  </ol>
-                  {go(area ? 'data' : 'area')}
-                </div>
-              ))}
+                ))}
+            </Suspense>
           </div>
         </aside>
       )}

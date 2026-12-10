@@ -35,23 +35,25 @@ nginx -t && systemctl reload nginx
 
 ## Update
 
-Repeat the archive/scp steps, then on hostlab:
+From the repo root on the workstation, with a clean tree (it ships the committed HEAD):
 
 ```sh
-tar -xzf /tmp/citymorphics.tgz -C /opt/citymorphics          # .env and data/ are not in the archive
-cd /opt/citymorphics && docker compose -f deploy/docker-compose.yml up -d --build
-rm -rf /var/www/city.rustapi.cloud.new && mkdir /var/www/city.rustapi.cloud.new && tar -xzf /tmp/city-dist.tgz -C /var/www/city.rustapi.cloud.new
-mv /var/www/city.rustapi.cloud /var/www/city.rustapi.cloud.old && mv /var/www/city.rustapi.cloud.new /var/www/city.rustapi.cloud && rm -rf /var/www/city.rustapi.cloud.old
-nginx -t && systemctl reload nginx   # only if the nginx file changed
+deploy/deploy.sh             # format check, tests, build, then API + nginx + static app, then smoke tests
+deploy/deploy.sh --rollback  # put the previous static app back (kept as /var/www/city.rustapi.cloud.old)
 ```
+
+The script stops before touching anything if `nginx -t` rejects the new config (and restores the old file). The API
+rollback is a redeploy of the previous commit. `DEPLOY_HOST` (default `hostlab`) picks the ssh host.
 
 ## Verify
 
 ```sh
 curl -fsS https://city.rustapi.cloud/healthz            # {"ok":true,"storageBytes":...}
 curl -fsS -o /dev/null -w '%{http_code}\n' https://city.rustapi.cloud/p/anything   # 200 (SPA)
-curl -fsS 'https://city.rustapi.cloud/open-meteo-air?latitude=39.92&longitude=32.85&current=pm10' | head -c 200
 ```
+
+Open-Meteo (air quality, weather, ERA5 archive, elevation) is called from the browser: hostlab cannot reach it, so
+there is no server proxy for it.
 
 ## Backup
 

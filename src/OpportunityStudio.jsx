@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import './OpportunityStudio.css';
+import { Icon } from './icons.jsx';
 import { fetchAreaContext } from './data/openstreetmap.js';
 import { fetchTransitData } from './data/transit.js';
 import { fetchWorldPopProfile, fetchWorldPopTrend } from './data/worldpop.js';
@@ -13,13 +13,6 @@ import {
 import { calculateBuildingCoverage } from './core/coverage.js';
 import { geometryIntersectsArea } from './core/analysis.js';
 
-const CURRENT = [
-  ['01', 'Building form', 'Footprint count, density and clipped coverage', 'Building layer + study boundary'],
-  ['02', 'Population profile', 'Population density, age groups and age pyramid', 'WorldPop Global2 · 100 m'],
-  ['03', 'Neighborhood context', 'Official population by Ankara neighborhood', 'TÜİK totals + available boundaries'],
-  ['04', 'Terrain conditions', 'Elevation, slope, aspect and hillshade', 'Copernicus DEM GLO-90 samples'],
-  ['05', 'Environmental context', 'Air quality estimate and impervious surface', 'CAMS model / Copernicus WMS'],
-];
 const RECIPES = [
   {
     id: 'heat',
@@ -158,144 +151,137 @@ function parseSesCsv(text) {
   return parsed;
 }
 
+function Stat({ label, value, note }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+      {note && <small>{note}</small>}
+    </div>
+  );
+}
+
 function Output({ recipe, result }) {
   if (!result) return null;
   if (recipe === 'heat')
     return (
-      <div className="recipe-result">
-        <div>
-          <small>AREA CENTRE · {result.weather.time || 'CURRENT MODEL'}</small>
-          <strong>
-            {fmt(result.weather.temperatureC, 1)}°C <i>feels {fmt(result.weather.apparentTemperatureC, 1)}°C</i>
-          </strong>
-        </div>
-        <div>
-          <small>WORLDPOP ESTIMATE · {result.population.year}</small>
-          <strong>{fmt(result.population.totalPopulation)} people</strong>
-        </div>
-        <div>
-          <small>GREEN MAPPING · OSM</small>
-          <strong>
-            {fmt(result.green.treeCount)} trees · {fmt(result.green.greenAreaPercent, 1)}% mapped green area
-          </strong>
-        </div>
-        <p>
-          Screening proxy only: centre-point weather and mapped green features. Not a thermal satellite or street-shade
-          measurement; OSM completeness varies.
+      <>
+        <dl className="stat-list">
+          <Stat
+            label="Air temperature"
+            value={`${fmt(result.weather.temperatureC, 1)} °C`}
+            note={`Feels like ${fmt(result.weather.apparentTemperatureC, 1)} °C · area centre · ${result.weather.time || 'current model'}`}
+          />
+          <Stat
+            label="Population"
+            value={fmt(result.population.totalPopulation)}
+            note={`WorldPop estimate · ${result.population.year}`}
+          />
+          <Stat
+            label="Mapped green"
+            value={`${fmt(result.green.greenAreaPercent, 1)} %`}
+            note={`${fmt(result.green.treeCount)} mapped trees · OpenStreetMap`}
+          />
+        </dl>
+        <p className="hint">
+          Screening proxy: centre-point weather and mapped green features, not a thermal satellite or street-shade
+          measurement. OSM completeness varies.
         </p>
-      </div>
+      </>
     );
   if (recipe === 'flood')
     return (
-      <div className="recipe-result">
-        <div>
-          <small>FLOOD AREA INSIDE STUDY BOUNDARY</small>
-          <strong>
-            {fmt(result.flood.floodAreaKm2, 3)} km² <i>· {fmt(result.flood.areaSharePercent, 1)}%</i>
-          </strong>
-        </div>
-        <div>
-          <small>INTERSECTING BUILDING FOOTPRINTS</small>
-          <strong>{fmt(result.flood.affectedBuildingCount)}</strong>
-        </div>
-        <div>
-          <small>AREA-SHARE POPULATION ESTIMATE</small>
-          <strong>{fmt(result.flood.populationAreaShareEstimate)}</strong>
-        </div>
-        <p>
-          {result.layerName} · {result.flood.method} Historical extent is not a forecast or future flood-risk model.
+      <>
+        <dl className="stat-list">
+          <Stat
+            label="Flooded area in boundary"
+            value={`${fmt(result.flood.floodAreaKm2, 3)} km²`}
+            note={`${fmt(result.flood.areaSharePercent, 1)} % of the study area`}
+          />
+          <Stat label="Buildings intersecting" value={fmt(result.flood.affectedBuildingCount)} />
+          <Stat
+            label="Population (area share)"
+            value={fmt(result.flood.populationAreaShareEstimate)}
+            note="WorldPop total × flooded share of the area"
+          />
+        </dl>
+        <p className="hint">
+          {result.layerName} · {result.flood.method} A historical extent is not a forecast or flood-risk model.
         </p>
-      </div>
+      </>
     );
   if (recipe === 'stock')
     return (
-      <div className="recipe-result">
-        <div>
-          <small>BUILDING FOOTPRINTS</small>
-          <strong>{fmt(result.stock.buildingCount)}</strong>
-        </div>
-        <div>
-          <small>HEIGHT DATA COVERAGE</small>
-          <strong>
-            {fmt(result.stock.measuredHeightCount)} measured{' '}
-            <i>· {fmt(result.stock.inferredHeightCount)} from levels</i>
-          </strong>
-        </div>
-        <div>
-          <small>MEAN AVAILABLE HEIGHT</small>
-          <strong>{result.stock.meanHeightM == null ? '—' : `${fmt(result.stock.meanHeightM, 1)} m`}</strong>
-        </div>
-        <div>
-          <small>APPROXIMATE BUILT VOLUME</small>
-          <strong>{result.volumeM3 == null ? '—' : `${fmt(result.volumeM3)} m³`}</strong>
-        </div>
-        <p>
-          Volume uses clipped footprint area × mean available height; level-based heights assume 3 m per floor and are
-          reported separately from measured heights. Year/use tags are sparse ({fmt(result.stock.yearTaggedCount)}{' '}
-          buildings with year data).
+      <>
+        <dl className="stat-list">
+          <Stat label="Building footprints" value={fmt(result.stock.buildingCount)} />
+          <Stat
+            label="With height data"
+            value={fmt(result.stock.measuredHeightCount)}
+            note={`${fmt(result.stock.inferredHeightCount)} more inferred from levels`}
+          />
+          <Stat
+            label="Mean height"
+            value={result.stock.meanHeightM == null ? '—' : `${fmt(result.stock.meanHeightM, 1)} m`}
+          />
+          <Stat label="Built volume" value={result.volumeM3 == null ? '—' : `${fmt(result.volumeM3)} m³`} />
+        </dl>
+        <p className="hint">
+          Volume is clipped footprint area × mean available height. Level-based heights assume 3 m per floor. Year tags
+          are sparse ({fmt(result.stock.yearTaggedCount)} buildings).
         </p>
-      </div>
+      </>
     );
   if (recipe === 'trend')
     return (
-      <div className="recipe-result">
-        <div className="trend-series">
+      <>
+        <dl className="stat-list">
           {result.trend.years.map((item, index) => (
-            <div key={item.year}>
-              <small>{item.year} · MODELED</small>
-              <strong>{fmt(item.population)}</strong>
-              {index > 0 && (
-                <i>{fmt((item.population / result.trend.years[index - 1].population - 1) * 100, 1)}% vs prior point</i>
-              )}
-            </div>
+            <Stat
+              key={item.year}
+              label={`${item.year}`}
+              value={fmt(item.population)}
+              note={
+                index > 0
+                  ? `${fmt((item.population / result.trend.years[index - 1].population - 1) * 100, 1)} % vs ${result.trend.years[index - 1].year}`
+                  : null
+              }
+            />
           ))}
-        </div>
-        <div>
-          <small>2015–2025 POPULATION CHANGE</small>
-          <strong>
-            {result.trend.change >= 0 ? '+' : ''}
-            {fmt(result.trend.change)} <i>({fmt(result.trend.changePercent, 1)}%)</i>
-          </strong>
-        </div>
-        <p>
-          {result.trend.source}. Population trend is available now; GHSL built-up surface and nighttime lights are not
-          yet part of this calculation.
+          <Stat
+            label="Change 2015–2025"
+            value={`${result.trend.change >= 0 ? '+' : ''}${fmt(result.trend.change)}`}
+            note={`${fmt(result.trend.changePercent, 1)} %`}
+          />
+        </dl>
+        <p className="hint">
+          {result.trend.source}. Modelled totals; built-up surface and night lights are not part of this trend.
         </p>
-      </div>
+      </>
     );
   return (
-    <div className="recipe-result">
-      <div>
-        <small>MAPPED FACILITIES</small>
-        <strong>
-          {fmt(result.services.health)} health{' '}
-          <i>
-            · {fmt(result.services.education)} education · {fmt(result.services.green)} green
-          </i>
-        </strong>
-      </div>
-      <div>
-        <small>TRANSIT STOPS</small>
-        <strong>{fmt(result.services.transitStops)}</strong>
-      </div>
-      <div>
-        <small>ESTIMATED GROUPS</small>
-        <strong>
-          {fmt(result.services.olderPopulation)} age 65+ <i>· {fmt(result.services.youthPopulation)} age 0–19</i>
-        </strong>
-      </div>
-      <div>
-        <small>SUPPLY PER 10,000 PEOPLE</small>
-        <strong>
-          {fmt(result.services.healthFacilitiesPer10000, 1)} health · {fmt(result.services.schoolsPer10000, 1)} schools
-          · {fmt(result.services.stopsPer10000, 1)} stops
-        </strong>
-      </div>
-      <p>
-        OSM counts and WorldPop age estimates describe mapped supply, not walking time, capacity, service quality or
-        complete access.
+    <>
+      <dl className="stat-list">
+        <Stat
+          label="Mapped facilities"
+          value={fmt(result.services.health + result.services.education + result.services.green)}
+          note={`${fmt(result.services.health)} health · ${fmt(result.services.education)} education · ${fmt(result.services.green)} green`}
+        />
+        <Stat label="Transit stops" value={fmt(result.services.transitStops)} />
+        <Stat
+          label="Age 65+ · age 0–19"
+          value={`${fmt(result.services.olderPopulation)} · ${fmt(result.services.youthPopulation)}`}
+        />
+        <Stat
+          label="Per 10,000 people"
+          value={`${fmt(result.services.stopsPer10000, 1)} stops`}
+          note={`${fmt(result.services.healthFacilitiesPer10000, 1)} health · ${fmt(result.services.schoolsPer10000, 1)} schools`}
+        />
+      </dl>
+      <p className="hint">
+        OSM counts and WorldPop age estimates describe mapped supply, not walking time, capacity or service quality.
       </p>
-    </div>
+    </>
   );
 }
 
@@ -465,162 +451,103 @@ export default function OpportunityStudio({ area, layers = [], onAddLayer = () =
     }
   }
 
+  const statusOf = (id) =>
+    results[id]
+      ? 'Calculated'
+      : busy === id
+        ? 'Loading…'
+        : id === 'flood' && floodLayers.length
+          ? 'Flood layer ready'
+          : hasArea
+            ? 'Ready'
+            : 'Needs an area';
   return (
-    <div className="opportunity-studio">
-      <header className="op-hero">
-        <div>
-          <span className="op-kicker">ANALYSIS WORKBENCH / ACTIVE INPUTS</span>
-          <h3>Run a city analysis.</h3>
-          <p>
-            Each recipe loads the public sources it can access and shows its method and limits alongside the result.
-          </p>
-        </div>
-        <div className="op-count">
-          <b>05</b>
-          <span>runnable analyses</span>
-          <i>{hasArea ? `${fmt(area.areaKm2, 2)} km² selected` : 'study area required'}</i>
-        </div>
-      </header>
+    <div className="studio">
+      <div className="studio-head">
+        <h3>Combined analyses</h3>
+        <p className="hint">
+          Each analysis loads the public sources it needs for this area and shows its method and limits with the result.
+        </p>
+      </div>
       {!hasArea && (
-        <div className="recipe-prerequisite">
-          <b>Study boundary required</b>
-          <span>Draw a boundary in the top toolbar before running these analyses.</span>
+        <div className="notice">
+          <p>Choose a study area in the Area panel to run these analyses.</p>
         </div>
       )}
-      <section className="op-section">
-        <div className="op-section-head">
-          <div>
-            <span className="op-kicker">01 / CURRENTLY SUPPORTED</span>
-            <h4>Existing analysis tools</h4>
-          </div>
-          <span className="op-note">Available in Map & Layers and result panel</span>
-        </div>
-        <div className="op-active-grid">
-          {CURRENT.map(([number, title, result, inputs]) => (
-            <article className="op-active" key={number}>
-              <div className="op-active-top">
-                <span>{number}</span>
-                <b>AVAILABLE</b>
-              </div>
-              <h4>{title}</h4>
-              <p>{result}</p>
-              <small>{inputs}</small>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="op-section op-recipes">
-        <div className="op-section-head">
-          <div>
-            <span className="op-kicker">02 / RUNNABLE RECIPES</span>
-            <h4>New combinations with live inputs</h4>
-          </div>
-          <span className="op-note">Source timestamps, estimates and limitations stay visible</span>
-        </div>
-        <div className="op-recipe-grid">
-          {RECIPES.map((recipe) => (
-            <article className={`op-recipe ${results[recipe.id] ? 'has-result' : ''}`} key={recipe.id}>
-              <div className="op-recipe-top">
-                <span>{recipe.tag}</span>
-                <small>
-                  {results[recipe.id]
-                    ? 'Calculated'
-                    : floodLayers.length && recipe.id === 'flood'
-                      ? 'Flood layer ready'
-                      : hasArea
-                        ? 'Ready to run'
-                        : 'Needs study area'}
-                </small>
-              </div>
+      <div className="studio-grid">
+        {RECIPES.map((recipe) => (
+          <article className="source-card studio-card" key={recipe.id}>
+            <div className="source-card-head">
               <h4>{recipe.title}</h4>
-              <p>{recipe.needs}</p>
-              <div className="recipe-description">{recipe.summary}</div>
-              {recipe.id === 'flood' && (
-                <div className="flood-input">
-                  <label htmlFor="flood-layer-select">Observed flood extent</label>
-                  <div>
-                    <select
-                      id="flood-layer-select"
-                      value={floodLayerId}
-                      onChange={(event) => setFloodLayerId(event.target.value)}
-                    >
-                      <option value="">Choose imported polygon layer…</option>
-                      {floodLayers.map((layer) => (
-                        <option value={layer.id} key={layer.id}>
-                          {layer.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button onClick={onImportData}>＋ Import</button>
-                  </div>
-                  <small>Use an observed flood polygon dataset in GeoJSON or GeoPackage.</small>
+              <span className={'source-status' + (results[recipe.id] ? ' is-live' : '')}>{statusOf(recipe.id)}</span>
+            </div>
+            <p>{recipe.summary}</p>
+            <small className="source-meta">Uses {recipe.needs}</small>
+            {recipe.id === 'flood' && (
+              <div className="field">
+                <label className="field-label" htmlFor="flood-layer-select">
+                  Observed flood extent
+                </label>
+                <div className="field-row">
+                  <select
+                    id="flood-layer-select"
+                    className="input"
+                    value={floodLayerId}
+                    onChange={(event) => setFloodLayerId(event.target.value)}
+                  >
+                    <option value="">Choose an imported polygon layer…</option>
+                    {floodLayers.map((layer) => (
+                      <option value={layer.id} key={layer.id}>
+                        {layer.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="btn ghost" onClick={onImportData}>
+                    <Icon name="upload" size={16} /> Import
+                  </button>
                 </div>
-              )}
-              {error[recipe.id] && (
-                <p className="recipe-error" role="alert">
-                  {error[recipe.id]}
-                </p>
-              )}
-              {results[recipe.id] && <Output recipe={recipe.id} result={results[recipe.id]} />}
-              <button
-                className="recipe-run"
-                disabled={!hasArea || busy === recipe.id || Boolean(busy)}
-                onClick={() => run(recipe.id)}
-              >
-                {busy === recipe.id ? 'Loading source data…' : recipe.button}
-                <span>↗</span>
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="op-section op-ses">
-        <div className="op-section-head">
-          <div>
-            <span className="op-kicker">03 / SOCIOECONOMIC PROFILE</span>
-            <h4>TÜİK district SES · Türkiye</h4>
+                <small className="source-meta">An observed flood polygon dataset, GeoJSON or GeoPackage.</small>
+              </div>
+            )}
+            {error[recipe.id] && (
+              <p className="account-error" role="alert">
+                {error[recipe.id]}
+              </p>
+            )}
+            {results[recipe.id] && <Output recipe={recipe.id} result={results[recipe.id]} />}
+            <button className="btn secondary" disabled={!hasArea || Boolean(busy)} onClick={() => run(recipe.id)}>
+              {busy === recipe.id ? 'Loading source data…' : recipe.button}
+            </button>
+          </article>
+        ))}
+        <article className="source-card studio-card">
+          <div className="source-card-head">
+            <h4>Socioeconomic level (TÜİK SES)</h4>
+            <span className={'source-status' + (sesRows.length ? ' is-live' : '')}>
+              {sesRows.length ? `${sesRows.length} districts` : 'CSV import'}
+            </span>
           </div>
-          <span className="op-note">SES 2023 · district scale</span>
-        </div>
-        <article className="op-recipe ses-card">
-          <div className="op-recipe-top">
-            <span>F</span>
-            <small>{sesRows.length ? `${sesRows.length} districts loaded` : 'Official data import available'}</small>
-          </div>
-          <h4>Socioeconomic level</h4>
           <p>
             TÜİK combines household income, education and occupation into a district-level indicator. It does not
-            represent neighborhood or household SES.
+            describe neighbourhoods or households.
           </p>
-          <div className="ses-actions">
-            <button className="recipe-run" onClick={() => sesInputRef.current?.click()}>
-              ＋ Import TÜİK SES CSV <span>↗</span>
-            </button>
-            <a href={SES_SOURCE} target="_blank" rel="noreferrer">
-              Open TÜİK data portal ↗
-            </a>
-            <input
-              ref={sesInputRef}
-              type="file"
-              accept=".csv,.txt,text/csv,text/plain"
-              hidden
-              onChange={importSesFile}
-            />
-          </div>
-          <small className="ses-format">
-            Expected columns: İlçe (or District), optional İl (Province), and any available SES Puan/Skor, Sınıf/Seviye,
-            A+, A, B, C1, C2, D or E fields. Use UTF-8 CSV; values remain on this device.
+          <small className="source-meta">
+            Columns: İlçe (or District), optional İl, and any of SES Puan/Skor, Sınıf/Seviye, A+, A, B, C1, C2, D, E.
+            UTF-8 CSV; the file stays on this device.
           </small>
           {sesError && (
-            <p className="recipe-error" role="alert">
+            <p className="account-error" role="alert">
               {sesError}
             </p>
           )}
           {sesRows.length > 0 && (
-            <div className="ses-results">
-              <label htmlFor="ses-district-select">District record</label>
+            <div className="field">
+              <label className="field-label" htmlFor="ses-district-select">
+                District
+              </label>
               <select
                 id="ses-district-select"
+                className="input"
                 value={sesSelection}
                 onChange={(event) => setSesSelection(event.target.value)}
               >
@@ -631,65 +558,47 @@ export default function OpportunityStudio({ area, layers = [], onAddLayer = () =
                   </option>
                 ))}
               </select>
-              {selectedSes && (
-                <div className="ses-metrics">
-                  {selectedSes.score != null && (
-                    <div>
-                      <small>TÜİK SES SCORE</small>
-                      <strong>{fmt(selectedSes.score, 1)}</strong>
-                    </div>
-                  )}
-                  {selectedSes.level && (
-                    <div>
-                      <small>REPORTED LEVEL</small>
-                      <strong>{selectedSes.level}</strong>
-                    </div>
-                  )}
-                  {selectedSes.topClass && (
-                    <div>
-                      <small>LARGEST CLASS SHARE</small>
-                      <strong>
-                        {selectedSes.topClass}
-                        {selectedSes.shares[selectedSes.topClass] != null
-                          ? ` · ${fmt(selectedSes.shares[selectedSes.topClass], 1)}%`
-                          : ''}
-                      </strong>
-                    </div>
-                  )}
-                  {Object.entries(selectedSes.shares).filter(([, value]) => value != null).length > 0 && (
-                    <div className="ses-share-list">
-                      {Object.entries(selectedSes.shares)
-                        .filter(([, value]) => value != null)
-                        .map(([key, value]) => (
-                          <span key={key}>
-                            {key}
-                            <b>{fmt(value, 1)}%</b>
-                          </span>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              <small>
-                {sesFileName} · TÜİK SES 2023 · official district context; not joined to a neighborhood or study
-                polygon.
-              </small>
             </div>
           )}
-          <p className="ses-caveat">
-            SES is a composite indicator, not an income figure. If a district table is unavailable for the selected
-            place, the panel does not estimate SES from population or services.
+          {selectedSes && (
+            <dl className="stat-list">
+              {selectedSes.score != null && <Stat label="SES score" value={fmt(selectedSes.score, 1)} />}
+              {selectedSes.level && <Stat label="Reported level" value={selectedSes.level} />}
+              {Object.entries(selectedSes.shares)
+                .filter(([, value]) => value != null)
+                .map(([key, value]) => (
+                  <Stat key={key} label={`Class ${key}`} value={`${fmt(value, 1)} %`} />
+                ))}
+            </dl>
+          )}
+          {selectedSes && (
+            <p className="hint">{sesFileName} · TÜİK SES 2023 · district context, not joined to the study area.</p>
+          )}
+          <div className="button-row">
+            <button className="btn secondary" onClick={() => sesInputRef.current?.click()}>
+              <Icon name="upload" size={16} /> Import SES CSV
+            </button>
+            <a className="btn ghost" href={SES_SOURCE} target="_blank" rel="noreferrer">
+              TÜİK data portal <Icon name="external" size={14} />
+            </a>
+            <input
+              ref={sesInputRef}
+              type="file"
+              accept=".csv,.txt,text/csv,text/plain"
+              hidden
+              onChange={importSesFile}
+            />
+          </div>
+          <p className="hint">
+            SES is a composite indicator, not an income figure. Without a district table the app does not estimate it.
           </p>
         </article>
-      </section>
-      <footer className="op-foot">
-        <b>Data methods</b>
-        <p>
-          WorldPop is a modeled estimate; OSM coverage varies. Heat uses current model conditions and mapped greenery.
-          Flood population is estimated by affected-area share. Building heights inferred from floor counts are kept
-          distinct. GHSL built-up and night-light change are not included in the population trend.
-        </p>
-      </footer>
+      </div>
+      <p className="hint">
+        Methods: WorldPop is a modelled estimate and OSM coverage varies. Heat uses current model conditions and mapped
+        greenery. Flood population is estimated by affected-area share. Heights inferred from floor counts are kept
+        apart from measured heights.
+      </p>
     </div>
   );
 }

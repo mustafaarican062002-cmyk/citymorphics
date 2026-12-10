@@ -1,25 +1,8 @@
+import { areaCenter } from '../core/geo.js';
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast'; // CORS-enabled; hostlab cannot reach Open-Meteo, so no server proxy
 
-function centerOf(feature) {
-  const geometry = feature?.geometry || feature;
-  const rings =
-    geometry?.type === 'Polygon'
-      ? [geometry.coordinates?.[0]]
-      : geometry?.type === 'MultiPolygon'
-        ? geometry.coordinates.map((polygon) => polygon[0])
-        : [];
-  const points = rings
-    .flatMap((ring) => ring || [])
-    .filter((point) => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]));
-  if (!points.length) throw new Error('Could not find the study area centre for the weather query.');
-  const [longitude, latitude] = points
-    .reduce((sum, p) => [sum[0] + p[0], sum[1] + p[1]], [0, 0])
-    .map((value) => value / points.length);
-  return { longitude, latitude };
-}
-
 export async function fetchHeatConditions(feature) {
-  const { longitude, latitude } = centerOf(feature);
+  const { longitude, latitude } = areaCenter(feature);
   const params = new URLSearchParams({
     latitude: latitude.toFixed(5),
     longitude: longitude.toFixed(5),
