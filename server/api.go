@@ -209,9 +209,9 @@ func (s *server) clearCookies(w http.ResponseWriter) {
 // sendToken mints a one-time token, stores only its hash and mails the link. Failures are logged
 // without the link and never change the caller's response.
 func (s *server) sendToken(ctx context.Context, p principal, kind string) {
-	ttl, path, build := 48*time.Hour, "/#/verify/", verifyMail
+	ttl, path, build := 48*time.Hour, "/app#/verify/", verifyMail
 	if kind == "reset" {
-		ttl, path, build = time.Hour, "/#/reset/", resetMail
+		ttl, path, build = time.Hour, "/app#/reset/", resetMail
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()

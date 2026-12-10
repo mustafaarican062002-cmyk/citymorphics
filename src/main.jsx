@@ -161,7 +161,7 @@ function App() {
   }
   function leaveShared() {
     setShared(null);
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', '/app');
   }
   function restoreProject(project) {
     if (project.format !== 'urban-dna-project' || project.version !== 1 || !Array.isArray(project.layers))
@@ -1013,7 +1013,7 @@ function App() {
   return (
     <main className={'app' + (panel ? ' has-panel' : '') + (widePanel ? ' panel-wide' : '')}>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="CityMorphics, start a new workspace">
+        <a className="brand" href="/app" aria-label="CityMorphics, start a new workspace">
           <span className="brandmark" aria-hidden="true">
             <svg viewBox="0 0 40 40">
               <path d="M5 7h12v12H5zM21 7h14v6H21zM21 17h6v16h-6zM11 23h8v10h-8zM30 17h5v16h-5z" />

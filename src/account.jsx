@@ -148,7 +148,7 @@ function AuthForm({ mode, setMode, resetToken, onAuth }) {
       </div>
       {mode === 'signup' && (
         <details className="account-privacy-inline">
-          <summary>Gizlilik notu</summary>
+          <summary>Privacy note</summary>
           <Privacy />
         </details>
       )}
@@ -343,6 +343,13 @@ export function AccountBar({ buildSnapshot, restoreProject, setMessage, current,
     api('GET', '/me')
       .then(setMe)
       .catch(() => {});
+    // The landing page links here with #/login, #/signup, #/projects and #/privacy.
+    const open = location.hash.match(/^#\/(login|signup|projects|privacy)$/);
+    if (open) {
+      history.replaceState(null, '', location.pathname + location.search);
+      setDialog(open[1]);
+      return;
+    }
     const m = location.hash.match(/^#\/(verify|reset)\/([\w-]+)$/);
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);

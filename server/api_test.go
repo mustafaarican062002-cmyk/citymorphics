@@ -248,7 +248,7 @@ func TestUnverifiedUserCannotSaveUntilVerified(t *testing.T) {
 	if len(m.sent) != 1 {
 		t.Fatalf("mails %d", len(m.sent))
 	}
-	tok := m.sent[0].Text[strings.Index(m.sent[0].Text, "/#/verify/")+len("/#/verify/"):]
+	tok := m.sent[0].Text[strings.Index(m.sent[0].Text, "#/verify/")+len("#/verify/"):]
 	tok = tok[:strings.IndexByte(tok, '\n')]
 	if w := e.do("POST", "/api/v1/auth/verify", `{"token":"`+tok+`"}`, nil); w.Code != 204 {
 		t.Fatalf("verify %d", w.Code)
@@ -267,7 +267,7 @@ func TestPasswordResetEndsSessions(t *testing.T) {
 	a := e.signup("a@x.org")
 	e.srv.sendToken(context.Background(), principal{UserID: mustUser(t, e, "a@x.org"), Email: "a@x.org"}, "reset")
 	last := m.sent[len(m.sent)-1].Text
-	tok := last[strings.Index(last, "/#/reset/")+len("/#/reset/"):]
+	tok := last[strings.Index(last, "#/reset/")+len("#/reset/"):]
 	tok = tok[:strings.IndexByte(tok, '\n')]
 	if w := e.do("POST", "/api/v1/auth/reset", `{"token":"`+tok+`","password":"a brand new password"}`, nil); w.Code != 204 {
 		t.Fatalf("reset %d %s", w.Code, w.Body)
