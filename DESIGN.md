@@ -132,7 +132,7 @@ components:
 
 CityMorphics is a working tool, not a brochure. The city map fills every pixel the chrome does not need, and everything else is an instrument laid around it: a deep green top bar and tool rail, one white work panel, and a thin status strip along the map's bottom edge that reads like a cartographic scale bar. The register is the familiar SaaS app shell, played straight at the craft level of a serious map editor: dense, quiet, legible at a glance, with numbers that line up.
 
-Color is almost entirely structural. The green chrome frames, the cool grey ground recedes, white panels hold work, and a single lime accent marks the one action that matters in the chrome. Inside the map, the study area is drawn in warm orange because it has to survive on light OpenStreetMap tiles. Depth is flat except where something genuinely floats over the map.
+Color is almost entirely structural. The green chrome frames, the cool grey ground recedes, white panels hold work, and a single lime accent marks the one action that matters in the chrome. Inside the map, the study area is drawn in warm orange because it has to survive on the light OpenFreeMap basemap. Depth is flat except where something genuinely floats over the map.
 
 **Key Characteristics:**
 - Map-first grid: 52 px top bar, 72 px rail, 360 px panel, map edge to edge, 36 px status strip.
@@ -204,7 +204,7 @@ Responsive behavior:
 
 ## Elevation & Depth
 
-Flat by default. The shell, panels, cards, rows and status strip separate by tone (ground, Paper, Mist) and 1px hairlines, never shadows. Shadow is reserved for things that float over the map or over the page: the legend, the draw card, the map notice, Leaflet zoom bars and popups, the account menu. The two larger shadows belong to the modal dialog and the mobile bottom sheet.
+Flat by default. The shell, panels, cards, rows and status strip separate by tone (ground, Paper, Mist) and 1px hairlines, never shadows. Shadow is reserved for things that float over the map or over the page: the legend, the draw card, the map notice, MapLibre zoom controls and popups, the account menu. The two larger shadows belong to the modal dialog and the mobile bottom sheet.
 
 ### Shadow Vocabulary
 - **Float** (`box-shadow: 0 4px 14px rgba(16, 36, 29, .14), 0 1px 3px rgba(16, 36, 29, .10)`): every floating map control and the account dropdown.
@@ -260,7 +260,7 @@ Icons are an authored set on a 24-unit grid with 1.75 stroke, round caps and joi
 A 36px Paper strip along the bottom of the map. It opens with a true cartographic scale bar (alternating Ink and Paper 14px ticks in a 1px Ink frame, 6px tall) labelled with its real ground length and updated on zoom, then the active area name and its km² (a button that opens the Area panel), the visible layer count, and the loaded source names, separated by 1px Firm Hairline ticks.
 
 ### Floating Map Controls
-Legend (bottom left, 96% white), draw card (top right, 300px, with a live area readout and a limit track that turns Danger over 25 km²), map notice (top center, Forest Chrome), and Leaflet zoom bars all share 8px corners, hairline borders and the Float shadow.
+Legend (bottom left, 96% white), draw card (top right, 300px, with a live area readout and a limit track that turns Danger over 25 km²), map notice (top center, Forest Chrome), and MapLibre zoom controls all share 8px corners, hairline borders and the Float shadow.
 
 ## Do's and Don'ts
 

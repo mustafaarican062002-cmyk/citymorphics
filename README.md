@@ -5,7 +5,7 @@ A browser-based urban planning workspace for exploring urban form, comparing stu
 ## Technology decisions
 
 - **Vite + React**: small, fast local web app with a clear component entry point.
-- **Leaflet + OpenStreetMap/CARTO basemap**: familiar interactive web map; internet is needed for map tiles.
+- **MapLibre GL + OpenFreeMap vector basemap** (OpenStreetMap data): WebGL map that stays smooth with thousands of footprints; internet is needed for map tiles.
 - **GeoJSON**: native browser parsing.
 - **GeoPackage**: browser-side reading through `@ngageoint/geopackage`; vector feature tables are imported as a single layer. This is supported in the MVP, not deferred.
 - **Analysis**: pure JavaScript modules, separated from the UI; outputs are stored as `kind: result`, while imported files are `kind: user`.

@@ -1,73 +1,37 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import { readVectorFile } from "./data/importers.js";
-import { asBuildingFeature, fetchMicrosoftBuildings } from "./data/microsoftBuildings.js";
 import { kizilayStudyArea } from "./data/realAreas.js";
-import { countBuildings, geometryIntersectsArea } from "./core/analysis.js";
 import { polygonAreaKm2 } from "./core/geo.js";
-import { calculateBuildingCoverage } from "./core/coverage.js";
-import { fetchAnkaraDistricts, fetchDistrictNeighborhoods, getDensityBreaks, neighborhoodDensity } from "./data/neighborhoodPopulation.js";
+import { fetchAnkaraDistricts, fetchDistrictNeighborhoods } from "./data/neighborhoodPopulation.js";
 import { fetchWorldPopProfile } from "./data/worldpop.js";
 import { fetchAreaContext } from "./data/openstreetmap.js";
 import { fetchTransitData } from "./data/transit.js";
 import { fetchAirQualityEstimate } from "./data/airQuality.js";
 import { fetchElevationGrid } from "./data/elevation.js";
 import { findImperviousness2024Layer, findImperviousBuiltUp2024Layer } from "./data/copernicus.js";
-import { getSourceRecord, sourceIntegrationLabels } from "./data/sourceCatalog.js";
+import { getSourceRecord } from "./data/sourceCatalog.js";
+import { analyzeBuildings, loadMicrosoftBuildings } from "./workers/buildings.js";
+import { createMap, fitTo, scaleMeters as measureScale, setDrawPreview, syncArea, syncLayers } from "./map/mapView.js";
+import { demView, layerColor } from "./map/layerStyle.js";
+import { AirQualityReadout, DataSourceCard, LayerControls, UrbanProfileChart } from "./components.jsx";
 import { AccountBar } from "./account.jsx";
 import { Icon } from "./icons.jsx";
 import { api, errorText } from "./api.js";
 import "./style.css";
 const createId = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const MAX_STUDY_AREA_KM2 = 25, MAX_STUDY_AREA_VERTICES = 20;
-const PROFILE_AXES = [{ key: "densityKm2", label: "BLDG DENSITY", angle: -90 }, { key: "populationDensity", label: "POP. DENSITY", angle: -30 }, { key: "coveragePercent", label: "COVERAGE", angle: 30 }, { key: "olderShare", label: "AGE 65+", angle: 90 }, { key: "count", label: "BUILDINGS", angle: 150 }, { key: "youthShare", label: "AGE 0\u201319", angle: 210 }];
-const PROFILE_COLORS = ["#c6df65", "#58b7a2", "#e98668", "#7e9fe0", "#d4a762", "#9b82c6"];
-function demColor(properties = {}, summary = {}, mode = "elevation", palette = "terrain") {
-  const p = properties || {};
-  if (mode === "hillshade") {
-    const value = Math.round(Number(p.hillshade) || 0);
-    return `rgb(${value},${value},${value})`;
-  }
-  if (mode === "aspect") {
-    const colors2 = ["#d84a4a", "#d68935", "#d8c947", "#6bb655", "#43aaa2", "#477fbd", "#8068b5", "#bd579e"];
-    return colors2[Math.floor(((Number(p.aspectDeg) || 0) + 22.5) % 360 / 45)];
-  }
-  if (mode === "slope") {
-    const value = Number(p.slopeDeg) || 0;
-    return value < 5 ? "#2d8b70" : value < 15 ? "#b4cf65" : value < 30 ? "#f0bd55" : value < 45 ? "#e47f52" : "#b93f49";
-  }
-  const min = Number(summary.minElevation) || 0, max = Number(summary.maxElevation) || min + 1, t = Math.max(0, Math.min(0.999, (Number(p.elevation) - min) / Math.max(1, max - min))), colors = palette === "viridis" ? ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"] : ["#315b8a", "#58a5b0", "#d8df9a", "#e6a65a", "#a94d44"], index = Math.floor(t * (colors.length - 1));
-  return colors[index];
-}
-function UrbanProfileChart({ items }) {
-  const maxValues = Object.fromEntries(PROFILE_AXES.map((axis) => [axis.key, Math.max(1, ...items.map((item) => Number(item[axis.key]) || 0))]));
-  const point = (axis, value) => {
-    const radius = 150 * Math.max(0, Math.min(1, (Number(value) || 0) / maxValues[axis.key])), radians = axis.angle * Math.PI / 180;
-    return [210 + Math.cos(radians) * radius, 210 + Math.sin(radians) * radius];
+if (import.meta.env.PROD) {
+  let reports = 0; // a broken page can throw in a loop; five reports per visit are enough to see it
+  const report = (message, stack) => {
+    if (++reports > 5) return;
+    fetch("/api/v1/client-errors", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ message: String(message || "").slice(0, 500), stack: String(stack || "").slice(0, 2000), url: location.pathname.replace(/^\/p\/.*/, "/p/…") }) }).catch(() => {}); // share tokens stay out of the log
   };
-  const points = items.map((item) => PROFILE_AXES.map((axis) => point(axis, item[axis.key])).map(([x, y]) => x + "," + y).join(" "));
-  return <div className="profile-visual"><div className="profile-chart-shell"><svg className="profile-chart" viewBox="-70 -6 560 432" role="img" aria-label="Six-indicator comparison: building density, population density, coverage, age profile and building count"><defs></defs>{[37.5, 75, 112.5, 150].map((r, index) => <circle key={r} cx="210" cy="210" r={r} className={"profile-grid-ring ring-" + (index + 1)} />)}{PROFILE_AXES.map((axis) => {
-    const radians = axis.angle * Math.PI / 180, x = 210 + Math.cos(radians) * 150, y = 210 + Math.sin(radians) * 150, labelX = 210 + Math.cos(radians) * 188, labelY = 210 + Math.sin(radians) * 188, anchor = Math.abs(Math.cos(radians)) < 0.25 ? "middle" : Math.cos(radians) > 0 ? "start" : "end";
-    return <g key={axis.key}><line x1="210" y1="210" x2={x} y2={y} className="profile-spoke" /><text x={labelX} y={labelY} textAnchor={anchor} className="profile-axis-label">{axis.label}</text></g>;
-  })}{items.map((item, index) => <polygon key={item.id || index} points={points[index]} className="profile-shape" style={{ "--profile-color": PROFILE_COLORS[index % PROFILE_COLORS.length] }} />)}<circle cx="210" cy="210" r="43" className="profile-core" /></svg><div className="profile-ring-caption">Relative scale · outer ring = highest saved value per indicator</div></div><div className="profile-readout"><div className="profile-readout-head"><span>Areas</span><span>Measured values</span></div>{items.map((item, index) => <div className="profile-area-row" key={item.id || index}><span className="profile-area-dot" style={{ "--profile-color": PROFILE_COLORS[index % PROFILE_COLORS.length] }} /><div className="profile-area-name">{item.name}<small>{Number(item.areaKm2 || 0).toFixed(2)} km² study area</small></div><div className="profile-values"><b>{item.densityKm2 == null ? "\u2014" : Math.round(item.densityKm2).toLocaleString("en-US")}<small> /km²</small></b><b>{item.populationDensity == null ? "\u2014" : Math.round(item.populationDensity).toLocaleString("en-US")}<small> /km²</small></b><b>{item.coveragePercent == null ? "\u2014" : item.coveragePercent.toFixed(2)}<small> %</small></b><b>{item.olderShare == null ? "\u2014" : item.olderShare.toFixed(1)}<small> %</small></b><b>{item.count == null ? "\u2014" : Number(item.count).toLocaleString("en-US")}<small> bldgs</small></b><b>{item.youthShare == null ? "\u2014" : item.youthShare.toFixed(1)}<small> %</small></b></div></div>)}<div className="profile-value-labels"><span>Building density</span><span>Population density</span><span>Coverage</span><span>Age 65+</span><span>Buildings</span><span>Age 0–19</span></div><p>Demographic values are WorldPop model estimates at roughly 100 m resolution. Chart axes compare saved areas; values retain their original units.</p></div></div>;
-}
-function DataSourceCard({ number, title, provider, description, meta, status, action, sourceId, disabled = false, available = false, children }) {
-  const record = getSourceRecord(sourceId);
-  return <article className={`source-card${available ? " source-card-live" : ""}`}><div className="source-card-head"><h4>{title}</h4><span className={`source-status${available ? " is-live" : ""}`}>{status}</span></div><div className="source-provider">{provider}</div><p>{description}</p>{meta && <div className="source-meta">{meta}</div>}{children && <div className="source-extra">{children}</div>}{record && <details className="source-citation"><summary>Source details <span>{record.integration === "connector" ? "Connector in app" : record.integration === "catalog" ? "Catalogue only" : "Planned"}</span></summary><div className="source-citation-grid"><div><small>Coverage</small><b>{record.coverage}</b></div><div><small>Reference</small><b>{record.reference}</b></div><div><small>Resolution</small><b>{record.resolution}</b></div><div><small>Access</small><b>{record.access}</b></div><div><small>License</small><b>{record.license}</b></div><div><small>Connection</small><b>{sourceIntegrationLabels[record.integration]}</b></div></div><p className="source-caveat">{record.caveat}</p><a href={record.url} target="_blank" rel="noreferrer">Open source record <Icon name="external" size={13} /></a></details>}{action && <div className="source-action">{React.cloneElement(action, action.type === "button" ? { disabled: disabled || action.props.disabled } : {})}</div>}</article>;
-}
-function LayerControls({ layer, expanded, onExpand, onToggle, onRemove, onUpdate, onMove }) {
-  const color = layer.style?.color || "#df805e", opacity = layer.style?.opacity ?? (layer.remoteLayer ? 92 : 100), source = getSourceRecord(layer.sourceId);
-  return <><div className="layerrow"><button className={"eye " + (layer.visible ? "on" : "")} onClick={() => onToggle(layer.id)} aria-label={layer.visible ? "Hide layer" : "Show layer"}><Icon name={layer.visible ? "eye" : "eyeOff"} size={16} /></button><span className="layer-swatch" style={{ "--layer-color": color }} /><button className="layername layername-button" onClick={() => onExpand(layer.id)} aria-expanded={expanded}><b>{layer.name}</b><small>{layer.source}</small></button><button className="layer-tool" onClick={() => onExpand(layer.id)} aria-label="Layer style" aria-expanded={expanded}><Icon name={expanded ? "chevronUp" : "sliders"} size={16} /></button><button className="remove" onClick={() => onRemove(layer.id)} aria-label="Remove layer"><Icon name="close" size={16} /></button></div>{expanded && <div className="layer-editor"><div className="layer-editor-top"><b>Layer style</b><div><button onClick={() => onMove(layer.id, -1)} aria-label="Move down"><Icon name="chevronDown" size={14} /></button><button onClick={() => onMove(layer.id, 1)} aria-label="Move up"><Icon name="chevronUp" size={14} /></button></div></div>{layer.theme === "dem-grid" ? <><label>Map view <select value={layer.style?.demView || layer.displayMode || "elevation"} onChange={(event) => onUpdate(layer.id, { demView: event.target.value })}><option value="elevation">Elevation</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="hillshade">Hillshade</option></select></label><label>Palette <select value={layer.style?.palette || "terrain"} onChange={(event) => onUpdate(layer.id, { palette: event.target.value })}><option value="terrain">Terrain</option><option value="viridis">Viridis</option></select></label></> : <label>Color <input type="color" disabled={!!layer.remoteLayer} value={color} onChange={(event) => onUpdate(layer.id, { color: event.target.value })} /></label>}<label>Opacity <span>{opacity}%</span><input type="range" min="10" max="100" value={opacity} onChange={(event) => onUpdate(layer.id, { opacity: Number(event.target.value) })} /></label>{source && <div className="layer-provenance"><b>Data provenance</b><span>{source.provider}</span><span>{source.reference} · {source.resolution}</span><span>{source.coverage}</span><a href={source.url} target="_blank" rel="noreferrer">Source and license <Icon name="external" size={13} /></a></div>}</div>}</>;
-}
-function AirQualityReadout({ layer }) {
-  const p = layer?.data?.features?.[0]?.properties;
-  if (!p) return null;
-  return <div className="air-quality-readout"><b>Current model estimate</b><small>{p.modelTime || "Latest available"} · CAMS</small><div className="air-quality-values">{(p.measurements || []).map((item) => <span key={item.parameter}><small>{item.parameter}</small><strong>{item.value.toLocaleString("en-US", { maximumFractionDigits: 1 })} <i>{item.unit}</i></strong></span>)}</div><small>Grid cell near the study area centre · approximately 11 km</small></div>;
+  addEventListener("error", (e) => report(e.message, e.error?.stack));
+  addEventListener("unhandledrejection", (e) => report(e.reason?.message || e.reason, e.reason?.stack));
 }
 function App() {
-  const [current, setCurrent] = useState(null), [shared, setShared] = useState(null), [panel, setPanel] = useState("area"), [scaleMeters, setScaleMeters] = useState(0), mapRef = useRef(null), mapObj = useRef(null), drawRef = useRef(null), drawPreviewRef = useRef(null), dragStartRef = useRef(null), projectInputRef = useRef(null), [drawShape, setDrawShape] = useState("rectangle"), [drawCount, setDrawCount] = useState(0), [drawAreaKm2, setDrawAreaKm2] = useState(0), [layers, setLayers] = useState([]), [expandedLayer, setExpandedLayer] = useState(null), [analysis, setAnalysis] = useState(null), [comparison, setComparison] = useState([]), [area, setArea] = useState(null), [areaName, setAreaName] = useState(""), [busy, setBusy] = useState(false), [osmBusy, setOsmBusy] = useState(false), [message, setMessage] = useState(""), [providerStatus, setProviderStatus] = useState(""), [areaMode, setAreaMode] = useState(false), [selected, setSelected] = useState(""), [districts, setDistricts] = useState([]), [districtId, setDistrictId] = useState("1812321"), [populationBusy, setPopulationBusy] = useState(false), [populationStatus, setPopulationStatus] = useState("Mahalle listesi y\xFCkleniyor\u2026"), [populationRelease, setPopulationRelease] = useState(""), [worldPopBusy, setWorldPopBusy] = useState(false), [worldPopStatus, setWorldPopStatus] = useState(""), [dataCategory, setDataCategory] = useState("built"), [osmContextBusy, setOsmContextBusy] = useState(false), [transitBusy, setTransitBusy] = useState(false), [copernicusBusy, setCopernicusBusy] = useState(false), [airQualityBusy, setAirQualityBusy] = useState(false), [airQualityStatus, setAirQualityStatus] = useState(""), [elevationBusy, setElevationBusy] = useState(false);
+  const [current, setCurrent] = useState(null), [shared, setShared] = useState(null), [panel, setPanel] = useState("area"), [scaleMeters, setScaleMeters] = useState(0), [mapReady, setMapReady] = useState(false), mapRef = useRef(null), mapObj = useRef(null), drawRef = useRef(null), dragStartRef = useRef(null), projectInputRef = useRef(null), [drawShape, setDrawShape] = useState("rectangle"), [drawCount, setDrawCount] = useState(0), [drawAreaKm2, setDrawAreaKm2] = useState(0), [layers, setLayers] = useState([]), [expandedLayer, setExpandedLayer] = useState(null), [analysis, setAnalysis] = useState(null), [comparison, setComparison] = useState([]), [area, setArea] = useState(null), [areaName, setAreaName] = useState(""), [busy, setBusy] = useState(false), [osmBusy, setOsmBusy] = useState(false), [message, setMessage] = useState(""), [areaMode, setAreaMode] = useState(false), [selected, setSelected] = useState(""), [districts, setDistricts] = useState([]), [districtId, setDistrictId] = useState("1812321"), [populationBusy, setPopulationBusy] = useState(false), [populationStatus, setPopulationStatus] = useState("Loading the neighborhood list…"), [populationRelease, setPopulationRelease] = useState(""), [worldPopBusy, setWorldPopBusy] = useState(false), [worldPopStatus, setWorldPopStatus] = useState(""), [dataCategory, setDataCategory] = useState("built"), [osmContextBusy, setOsmContextBusy] = useState(false), [transitBusy, setTransitBusy] = useState(false), [copernicusBusy, setCopernicusBusy] = useState(false), [airQualityBusy, setAirQualityBusy] = useState(false), [airQualityStatus, setAirQualityStatus] = useState(""), [elevationBusy, setElevationBusy] = useState(false);
   const userLayers = layers.filter((l) => l.kind === "user"), platformLayers = layers.filter((l) => l.kind === "platform"), resultLayers = layers.filter((l) => l.kind === "result"), analysisLayers = layers.filter((l) => l.kind !== "result" && !l.remoteLayer && (l.kind === "user" || l.data?.features?.some((feature) => feature.properties?.building))), airQualityLayer = layers.find((l) => l.theme === "air-quality" && l.areaId === area?.id), demLayer = layers.find((l) => l.theme === "dem-grid" && l.areaId === area?.id);
   const sourceStatusFor = (sourceId, busy2 = false) => {
     if (busy2) return "Checking source\u2026";
@@ -94,21 +58,21 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   }
   function buildSnapshot() {
-    return { format: "urban-dna-project", version: 1, savedAt: (/* @__PURE__ */ new Date()).toISOString(), layers: layers.map(({ _leaflet, ...layer }) => layer), area: area ? { feature: area.feature, areaKm2: area.areaKm2 } : null, analysis, comparison, selected };
+    return { format: "urban-dna-project", version: 1, savedAt: (/* @__PURE__ */ new Date()).toISOString(), layers, area: area ? { feature: area.feature, areaKm2: area.areaKm2 } : null, analysis, comparison, selected };
   }
   function saveProject() {
     downloadFile("citymorphics-project.json", JSON.stringify(buildSnapshot()), "application/json");
-    setMessage("Proje dosyas\u0131 indirildi.");
+    setMessage("Project file downloaded.");
   }
   function leaveShared() {
     setShared(null);
     history.replaceState(null, "", "/");
   }
   function restoreProject(project) {
-    if (project.format !== "urban-dna-project" || project.version !== 1 || !Array.isArray(project.layers)) throw new Error("Bu dosya ge\xE7erli bir CityMorphics proje dosyas\u0131 de\u011Fil.");
+    if (project.format !== "urban-dna-project" || project.version !== 1 || !Array.isArray(project.layers)) throw new Error("This is not a valid CityMorphics project file.");
     const removedIds = /* @__PURE__ */ new Set(["worldcover-2021", "sentinel-ndvi-2021", "sentinel-satellite-eox"]);
-    const restored = project.layers.filter((l) => l && typeof l.id === "string" && !removedIds.has(l.id) && l.data?.type === "FeatureCollection" && Array.isArray(l.data.features)).map((l) => ({ ...l, _leaflet: void 0 }));
-    if (!restored.length) throw new Error("Proje dosyas\u0131nda a\xE7\u0131labilir katman bulunamad\u0131.");
+    const restored = project.layers.filter((l) => l && typeof l.id === "string" && !removedIds.has(l.id) && l.data?.type === "FeatureCollection" && Array.isArray(l.data.features)).map(({ _leaflet, _tileFallbackTimer, ...l }) => l); // files saved before the MapLibre switch may carry these
+    if (!restored.length) throw new Error("The project file has no layer that can be opened.");
     const savedArea = project.area?.feature?.geometry ? project.area : null, nextArea = savedArea ? { ...savedArea, id: savedArea.id || createId() } : null;
     setLayers(restored);
     setArea(nextArea);
@@ -116,9 +80,8 @@ function App() {
     setAnalysis(project.analysis || null);
     setComparison(Array.isArray(project.comparison) ? project.comparison : []);
     setSelected(restored.some((l) => l.id === project.selected) ? project.selected : restored.find((l) => l.kind !== "result")?.id || "");
-    setProviderStatus("");
-    setMessage("Proje a\xE7\u0131ld\u0131.");
-    if (nextArea?.feature) mapObj.current.fitBounds(L.geoJSON(nextArea.feature).getBounds(), { padding: [40, 40] });
+    setMessage("Project opened.");
+    if (nextArea?.feature) fitTo(mapObj.current, nextArea.feature);
   }
   function openProject(e) {
     const file = e.target.files?.[0];
@@ -127,14 +90,14 @@ function App() {
       restoreProject(JSON.parse(text));
       setCurrent(null);
       if (shared) leaveShared();
-    }).catch((err) => setMessage(`Proje a\xE7\u0131lamad\u0131: ${err.message}`)).finally(() => {
+    }).catch((err) => setMessage(`The project could not be opened: ${err.message}`)).finally(() => {
       e.target.value = "";
     });
   }
   function exportFootprints() {
     const result = layers.find((l) => l.kind === "result" && l.source === "Building Density");
     if (!result?.data?.features?.length) {
-      setMessage("D\u0131\u015Fa aktar\u0131lacak bina sonucu yok.");
+      setMessage("There is no building result to export.");
       return;
     }
     downloadFile("building-density-footprints.geojson", JSON.stringify(result.data), "application/geo+json");
@@ -142,24 +105,29 @@ function App() {
   }
   function exportSummary() {
     if (!analysis) {
-      setMessage("\xD6nce Building Density analizini \xE7al\u0131\u015Ft\u0131r\u0131n.");
+      setMessage("Run Building Density first.");
       return;
     }
     const rows = [["indicator", "value", "unit", "source"], ["building_count", analysis.count, "buildings", analysis.layerName], ["study_area", analysis.areaKm2 ?? "", "km2", "drawn polygon"], ["building_density", analysis.densityKm2 ?? "", "buildings/km2", "count / area"], ["building_coverage", analysis.coveragePercent ?? "", "percent", "clipped footprint area / study area"]];
     const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     downloadFile("building-density-summary.csv", csv, "text/csv;charset=utf-8");
-    setMessage("Analiz \xF6zeti CSV olarak indirildi.");
+    setMessage("Analysis summary downloaded as CSV.");
   }
   useEffect(() => {
-    const map = L.map(mapRef.current, { zoomControl: false }).setView([39.921, 32.854], 15);
+    let map;
+    try {
+      map = createMap(mapRef.current);
+    } catch (err) {
+      setMessage("This browser cannot draw the map (WebGL is unavailable or turned off).");
+      return;
+    }
     mapObj.current = map;
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', maxZoom: 19 }).addTo(map);
-    const resize = new ResizeObserver(() => map.invalidateSize()); // panels open and close beside the map
+    const resize = new ResizeObserver(() => map.resize()); // panels open and close beside the map
     resize.observe(mapRef.current);
-    const measureScale = () => { const y = map.getSize().y / 2; setScaleMeters(map.distance(map.containerPointToLatLng([0, y]), map.containerPointToLatLng([56, y]))); }; // ground length of the 56 px status-bar scale
-    map.on("zoomend moveend resize", measureScale);
-    measureScale();
+    const measure = () => setScaleMeters(measureScale(map)); // ground length of the 56 px status-bar scale
+    map.on("moveend", measure);
+    map.on("resize", measure);
+    map.on("load", () => { setMapReady(true); measure(); });
     return () => { resize.disconnect(); map.remove(); };
   }, []);
   useEffect(() => {
@@ -168,20 +136,27 @@ function App() {
     api("GET", "/shared/" + m[1]).then((d) => {
       restoreProject(d.project);
       setShared({ name: d.name });
-    }).catch((err) => setMessage(err.code === "not_found" ? "Bu payla\u015F\u0131m linki ge\xE7ersiz ya da kapat\u0131lm\u0131\u015F." : `Payla\u015F\u0131lan proje a\xE7\u0131lamad\u0131: ${err.code ? errorText(err) : err.message}`));
+    }).catch((err) => setMessage(err.code === "not_found" ? "This share link is invalid or has been turned off." : `The shared project could not be opened: ${err.code ? errorText(err) : err.message}`));
   }, []);
   useEffect(() => {
     const map = mapObj.current;
-    if (!map || !areaMode) return;
-    if (drawShape === "rectangle") map.dragging.disable();
-    else map.dragging.enable();
+    if (!map || !mapReady || !areaMode) return;
     map.getContainer().classList.add("drawing");
+    map.doubleClickZoom.disable();
+    const stop = () => {
+      map.dragPan.enable();
+      map.doubleClickZoom.enable();
+      map.getContainer().classList.remove("drawing");
+    };
     if (drawShape === "rectangle") {
+      map.dragPan.disable();
       map.on("mousedown", startRectangle);
       map.on("mousemove", moveRectangle);
       map.on("mouseup", finishRectangle);
       const releaseOutside = (event) => {
-        if (dragStartRef.current) finishRectangle({ latlng: map.mouseEventToLatLng(event) });
+        if (!dragStartRef.current) return;
+        const box = map.getCanvas().getBoundingClientRect();
+        finishRectangle({ lngLat: map.unproject([event.clientX - box.left, event.clientY - box.top]) });
       };
       window.addEventListener("mouseup", releaseOutside);
       return () => {
@@ -189,144 +164,49 @@ function App() {
         map.off("mousemove", moveRectangle);
         map.off("mouseup", finishRectangle);
         window.removeEventListener("mouseup", releaseOutside);
-        map.dragging.enable();
-        map.getContainer().classList.remove("drawing");
+        stop();
       };
     }
     map.on("click", areaClick);
     return () => {
       map.off("click", areaClick);
-      map.dragging.enable();
-      map.getContainer().classList.remove("drawing");
+      stop();
     };
-  }, [areaMode, drawShape]);
+  }, [mapReady, areaMode, drawShape]);
   useEffect(() => {
     let active = true;
     fetchAnkaraDistricts().then(({ districts: items, release, boundaryDate }) => {
       if (!active) return;
       setDistricts(items.slice().sort((a, b) => a.ad.localeCompare(b.ad, "tr")));
       setPopulationRelease(release + " \xB7 boundaries " + boundaryDate);
-      setPopulationStatus("Ankara il\xE7eleri haz\u0131r. Bir il\xE7e se\xE7ip mahalle n\xFCfusunu y\xFCkleyin.");
+      setPopulationStatus("Ankara districts are ready. Choose a district to load neighborhood population.");
     }).catch((err) => {
-      if (active) setPopulationStatus("Mahalle katalo\u011Fu a\xE7\u0131lamad\u0131: " + err.message);
+      if (active) setPopulationStatus("The neighborhood catalogue could not be opened: " + err.message);
     });
     return () => {
       active = false;
     };
   }, []);
   useEffect(() => {
-    const map = mapObj.current;
-    if (!map) return;
-    layers.forEach((layer) => {
-      if (layer._tileFallbackTimer) {
-        clearTimeout(layer._tileFallbackTimer);
-        layer._tileFallbackTimer = null;
-      }
-      if (layer._leaflet) {
-        map.removeLayer(layer._leaflet);
-      }
-      if (!layer.visible) return;
-      if (layer.remoteLayer) {
-        layer._leaflet = (layer.remoteLayer.tileUrl ? L.tileLayer(layer.remoteLayer.tileUrl, { maxNativeZoom: 14, maxZoom: 19, opacity: (layer.style?.opacity ?? 92) / 100, zIndex: 450, attribution: layer.remoteLayer.attribution || layer.source }) : L.tileLayer.wms(layer.remoteLayer.url, { layers: layer.remoteLayer.layerName, format: "image/png", transparent: true, version: layer.remoteLayer.version || "1.1.1", opacity: (layer.style?.opacity ?? 92) / 100, zIndex: 450, attribution: layer.remoteLayer.attribution || layer.source })).addTo(map);
-        const failToFallback = () => {
-          if (layer._tileFallbackTimer) {
-            clearTimeout(layer._tileFallbackTimer);
-            layer._tileFallbackTimer = null;
-          }
-          const fallback = layer.remoteLayer.fallbackUrl;
-          if (fallback && layer.remoteLayer.url !== fallback && layer.visible) {
-            setMessage(layer.name + " ilk servis yan\u0131t vermedi; alternatif servise ge\xE7iliyor\u2026");
-            setLayers((current2) => current2.map((item) => item.id === layer.id ? { ...item, remoteLayer: { ...item.remoteLayer, url: fallback, version: item.remoteLayer.fallbackVersion || "1.1.1" } } : item));
-            return;
-          }
-          setMessage(layer.remoteLayer.fallbackUrl ? layer.name + " ve yedek harita servisi yan\u0131t vermedi." : layer.name + " harita servisi g\xF6r\xFCnt\xFC d\xF6nd\xFCrmedi.");
-        };
-        layer._leaflet.once("tileload", () => {
-          if (layer._tileFallbackTimer) {
-            clearTimeout(layer._tileFallbackTimer);
-            layer._tileFallbackTimer = null;
-          }
-          setMessage(layer.name + " harita karolar\u0131 y\xFCklendi.");
-        });
-        layer._leaflet.once("tileerror", failToFallback);
-        layer._tileFallbackTimer = setTimeout(failToFallback, 1e4);
+    if (!mapReady) return;
+    syncLayers(mapObj.current, layers, (layer, status) => setMessage(status === "loaded" ? layer.name + ": map tiles loaded." : layer.name + ": the map service returned no image."));
+  }, [mapReady, layers]);
+  useEffect(() => {
+    if (!mapReady) return;
+    syncArea(mapObj.current, area, (index, lngLat, marker) => {
+      const corners = area.feature.geometry.coordinates[0].slice(0, -1), nextRing = corners.map((value) => [...value]), previous = nextRing[index];
+      nextRing[index] = [lngLat.lng, lngLat.lat];
+      nextRing.push(nextRing[0]);
+      const areaKm2 = polygonAreaKm2(nextRing);
+      if (areaKm2 > MAX_STUDY_AREA_KM2) {
+        marker.setLngLat(previous);
+        setMessage("The edited area is over the " + MAX_STUDY_AREA_KM2 + " km² limit.");
         return;
       }
-      const breaks = layer.theme === "population-density" ? getDensityBreaks(layer.data.features) : [];
-      const style = layer.theme === "population-density" ? (feature) => {
-        const density = neighborhoodDensity(feature), colors = ["#eef2cf", "#c8dc8e", "#88be87", "#49a88f", "#267078"];
-        let index = density === null ? 0 : breaks.findIndex((value) => density <= value);
-        if (index < 0) index = 4;
-        return { color: "#f7f5ec", fillColor: colors[index], fillOpacity: 0.76, weight: 0.8 };
-      } : layer.theme === "osm-context" ? (feature) => {
-        const p = feature.properties || {};
-        if (p.highway) return { color: "#316e85", weight: p.highway === "primary" ? 3 : 1.7, opacity: 0.82 };
-        return { color: "#4a9782", fillColor: p.leisure ? "#78b77f" : "#75b5a7", fillOpacity: 0.32, weight: 1 };
-      } : layer.theme === "transit" ? (feature) => {
-        const p = feature.properties || {};
-        return p.kind === "route" ? { color: p.colour || "#2f897f", weight: 3.2, opacity: 0.88 } : { color: "#fff", fillColor: "#df805e", fillOpacity: 0.96, weight: 2 };
-      } : layer.theme === "dem-grid" ? (feature) => {
-        const fill = demColor(feature.properties, layer.demSummary, layer.style?.demView || layer.displayMode || "elevation", layer.style?.palette || "terrain");
-        return { color: fill, fillColor: fill, fillOpacity: 0.88, weight: 0.35 };
-      } : layer.kind === "result" ? { color: "#2f897f", fillColor: "#79c1ad", fillOpacity: 0.62, weight: 1.5 } : { color: "#294e70", fillColor: "#91aaa7", fillOpacity: 0.5, weight: 1 };
-      const resolvedStyle = (feature) => {
-        const base = typeof style === "function" ? style(feature) : style, opacity = (layer.style?.opacity ?? 100) / 100, color = layer.style?.color;
-        return { ...base, ...color ? { color, fillColor: color } : {}, opacity: (base.opacity ?? 1) * opacity, fillOpacity: (base.fillOpacity ?? 0.5) * opacity };
-      };
-      const onEachFeature = layer.theme === "population-density" ? (feature, leafletLayer) => {
-        const p = feature.properties || {}, box = document.createElement("div"), title = document.createElement("strong"), population = document.createElement("div"), density = document.createElement("div");
-        title.textContent = p.a || "Mahalle";
-        population.textContent = "T\xDC\u0130K n\xFCfusu (2025): " + (Number.isFinite(Number(p.n)) ? Number(p.n).toLocaleString("tr-TR") : "veri yok");
-        density.textContent = Number.isFinite(Number(p.n)) && Number.isFinite(Number(p.km2)) && Number(p.km2) > 0 ? "Yakla\u015F\u0131k yo\u011Funluk: " + Math.round(Number(p.n) / Number(p.km2)).toLocaleString("tr-TR") + " ki\u015Fi/km\xB2" : "S\u0131n\u0131r geometrisi bulunmad\u0131\u011F\u0131 i\xE7in yo\u011Funluk hesaplanamad\u0131.";
-        box.append(title, population, density);
-        leafletLayer.bindPopup(box);
-      } : layer.theme === "air-quality" ? (feature, leafletLayer) => {
-        const p = feature.properties || {}, box = document.createElement("div"), title = document.createElement("strong"), readings = document.createElement("div"), distance = document.createElement("div");
-        title.textContent = p.name || "OpenAQ station";
-        readings.textContent = p.measurements?.length ? p.measurements.map((item) => item.parameter + ": " + item.value + (item.unit ? " " + item.unit : "")).join(" \xB7 ") : "Latest readings are not available for this station.";
-        distance.textContent = p.distanceKm !== void 0 ? "Approx. " + p.distanceKm + " km from study-area centre \xB7 " + p.provider : p.provider + " \xB7 model grid approximately 11 km \xB7 " + (p.modelTime || "");
-        box.append(title, readings, distance);
-        leafletLayer.bindPopup(box);
-      } : layer.theme === "transit" ? (feature, leafletLayer) => {
-        const p = feature.properties || {}, box = document.createElement("div"), title = document.createElement("strong"), detail = document.createElement("div");
-        title.textContent = p.name || "Transit feature";
-        detail.textContent = p.kind === "route" ? ["OpenStreetMap route", p.route, p.ref, p.network, p.operator].filter(Boolean).join(" \xB7 ") : ["OpenStreetMap stop", p.ref ? "Ref " + p.ref : "", p.routeRef ? "Routes " + p.routeRef : "", p.network, p.operator].filter(Boolean).join(" \xB7 ");
-        box.append(title, detail);
-        leafletLayer.bindPopup(box);
-      } : layer.theme === "osm-context" ? (feature, leafletLayer) => {
-        const p = feature.properties || {}, box = document.createElement("div"), title = document.createElement("strong"), type = document.createElement("div");
-        title.textContent = p.name || p.amenity || p.leisure || p.highway || "OpenStreetMap feature";
-        type.textContent = "OpenStreetMap \xB7 " + (p.highway ? "street network" : p.amenity || p.leisure || "mapped place");
-        box.append(title, type);
-        leafletLayer.bindPopup(box);
-      } : void 0;
-      const l = L.geoJSON(layer.data, { style: resolvedStyle, pointToLayer: (feature, latlng) => L.circleMarker(latlng, { radius: layer.theme === "air-quality" ? 11 : layer.theme === "transit" ? 7 : 5, ...resolvedStyle(feature), ...layer.theme === "air-quality" ? { color: "#fff", weight: 2, fillColor: layer.style?.color || "#df805e", fillOpacity: 0.95 } : layer.theme === "transit" ? { color: "#fff", weight: 2, fillColor: "#df805e", fillOpacity: 0.98 } : {} }), onEachFeature }).addTo(map);
-      layer._leaflet = l;
+      setArea((current2) => current2?.id === area.id ? { ...current2, feature: { ...current2.feature, geometry: { ...current2.feature.geometry, coordinates: [nextRing] } }, areaKm2 } : current2);
+      setMessage("Study area updated: " + areaKm2.toFixed(2) + " km²");
     });
-    if (area?._leaflet) map.removeLayer(area._leaflet);
-    area?._editHandles?.forEach((handle) => map.removeLayer(handle));
-    if (area) {
-      area._leaflet = L.geoJSON(area.feature, { style: { color: "#df805e", fillColor: "#f1b08a", fillOpacity: 0.08, dashArray: "6 5", weight: 2 } }).addTo(map);
-      const ring = area.feature.geometry.coordinates[0], corners = ring.slice(0, -1);
-      area._editHandles = corners.map((point, index) => {
-        const handle = L.marker([point[1], point[0]], { draggable: true, icon: L.divIcon({ className: "study-edit-handle", iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(map);
-        handle.on("dragend", () => {
-          const nextRing = corners.map((value) => [...value]), latlng = handle.getLatLng(), previous = nextRing[index];
-          nextRing[index] = [latlng.lng, latlng.lat];
-          nextRing.push(nextRing[0]);
-          const areaKm2 = polygonAreaKm2(nextRing);
-          if (areaKm2 > MAX_STUDY_AREA_KM2) {
-            handle.setLatLng([previous[1], previous[0]]);
-            setMessage("D\xFCzenlenen alan 25 km\xB2 s\u0131n\u0131r\u0131n\u0131 a\u015F\u0131yor.");
-            return;
-          }
-          setArea((current2) => current2?.id === area.id ? { ...current2, feature: { ...current2.feature, geometry: { ...current2.feature.geometry, coordinates: [nextRing] } }, areaKm2 } : current2);
-          setMessage("\xC7al\u0131\u015Fma alan\u0131 g\xFCncellendi: " + areaKm2.toFixed(2) + " km\xB2");
-        });
-        return handle;
-      });
-    }
-  }, [layers, area]);
+  }, [mapReady, area]);
   function chooseFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -337,9 +217,9 @@ function App() {
       const layer = { id: createId(), name: file.name, source: file.name, visible: true, data, kind: "user" };
       setLayers((v) => [...v, layer]);
       setSelected(layer.id);
-      if (parsed.tables) setMessage(`GeoPackage okundu: ${parsed.tables.join(", ")}.`);
-      else setMessage(`${data.features.length} nesne i\xE7e aktar\u0131ld\u0131.`);
-    }).catch((err) => setMessage(`Dosya okunamad\u0131: ${err.message}`)).finally(() => {
+      if (parsed.tables) setMessage(`GeoPackage read: ${parsed.tables.join(", ")}.`);
+      else setMessage(`${data.features.length.toLocaleString("en-US")} features imported.`);
+    }).catch((err) => setMessage(`The file could not be read: ${err.message}`)).finally(() => {
       setBusy(false);
       e.target.value = "";
     });
@@ -349,108 +229,79 @@ function App() {
     drawRef.current = [];
     setDrawCount(0);
     setDrawAreaKm2(0);
-    if (drawPreviewRef.current) {
-      mapObj.current.removeLayer(drawPreviewRef.current);
-      drawPreviewRef.current = null;
-    }
+    setDrawPreview(mapObj.current);
     setDrawShape(shape);
+    setMessage(shape === "polygon" ? "Click on the map to place the corners of the study area." : "Press and drag on the map to draw the study area.");
   }
   function startArea() {
-    const map = mapObj.current;
-    if (!map) return;
+    if (!mapObj.current) return;
     drawRef.current = [];
     dragStartRef.current = null;
     setDrawCount(0);
     setDrawAreaKm2(0);
     setDrawShape("rectangle");
     setAreaMode(true);
-    setMessage("Haritada bas\u0131l\u0131 tutup s\xFCr\xFCkleyerek \xE7al\u0131\u015Fma alan\u0131 \xE7izin.");
+    setMessage("Press and drag on the map to draw the study area.");
     document.querySelector(".mapwrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function startRectangle(e) {
-    if (e.originalEvent?.target?.closest(".drawhint,.study-edit-handle")) return;
+    if (e.originalEvent?.target?.closest(".drawhint,.study-edit-target")) return;
     if (e.originalEvent?.button !== void 0 && e.originalEvent.button !== 0) return;
-    L.DomEvent.stop(e.originalEvent);
-    const point = e.latlng;
-    dragStartRef.current = [point.lng, point.lat];
+    e.preventDefault();
+    dragStartRef.current = [e.lngLat.lng, e.lngLat.lat];
+    drawRef.current = [];
     setDrawCount(2);
-    if (drawPreviewRef.current) mapObj.current.removeLayer(drawPreviewRef.current);
-    drawPreviewRef.current = L.layerGroup().addTo(mapObj.current);
-    drawPreviewRef.current._rectangle = L.rectangle(L.latLngBounds(point, point), { color: "#df805e", weight: 2, fillColor: "#f1b08a", fillOpacity: 0.2, dashArray: "6 4", interactive: false }).addTo(drawPreviewRef.current);
   }
   function moveRectangle(e) {
-    if (!dragStartRef.current || !drawPreviewRef.current?._rectangle) return;
-    const [startLng, startLat] = dragStartRef.current, west = Math.min(startLng, e.latlng.lng), east = Math.max(startLng, e.latlng.lng), south = Math.min(startLat, e.latlng.lat), north = Math.max(startLat, e.latlng.lat), ring = [[west, south], [east, south], [east, north], [west, north], [west, south]];
-    drawPreviewRef.current._rectangle.setBounds(L.latLngBounds([south, west], [north, east]));
+    if (!dragStartRef.current) return;
+    const [startLng, startLat] = dragStartRef.current, west = Math.min(startLng, e.lngLat.lng), east = Math.max(startLng, e.lngLat.lng), south = Math.min(startLat, e.lngLat.lat), north = Math.max(startLat, e.lngLat.lat), ring = [[west, south], [east, south], [east, north], [west, north], [west, south]];
+    setDrawPreview(mapObj.current, { ring });
     drawRef.current = ring;
     setDrawCount(4);
     setDrawAreaKm2(polygonAreaKm2(ring));
   }
   function finishRectangle(e) {
     if (!dragStartRef.current) return;
-    if (e?.latlng) moveRectangle(e);
+    if (e?.lngLat) moveRectangle(e);
     const ring = drawRef.current, areaKm2 = ring?.length ? polygonAreaKm2(ring) : 0;
     dragStartRef.current = null;
-    if (!ring || areaKm2 < 1e-5) {
-      setMessage("Alan\u0131 se\xE7mek i\xE7in fareyi bas\u0131l\u0131 tutup biraz daha s\xFCr\xFCkleyin.");
+    if (!ring?.length || areaKm2 < 1e-5) {
+      setMessage("Hold the mouse button down and drag a little further to select an area.");
       cancelArea();
       return;
     }
     if (areaKm2 > MAX_STUDY_AREA_KM2) {
-      setMessage("\xC7izdi\u011Finiz alan " + areaKm2.toFixed(2) + " km\xB2. S\u0131n\u0131r 25 km\xB2; daha k\xFC\xE7\xFCk bir dikd\xF6rtgen \xE7izin.");
+      setMessage("The rectangle is " + areaKm2.toFixed(2) + " km². The limit is " + MAX_STUDY_AREA_KM2 + " km²; draw a smaller one.");
       cancelArea();
       return;
     }
     const feature = { type: "Feature", properties: { name: "Area " + (comparison.length + 1) }, geometry: { type: "Polygon", coordinates: [ring] } };
     commitArea(feature, areaKm2);
   }
+  function showPoints(pts) {
+    setDrawCount(pts.length);
+    setDrawAreaKm2(pts.length >= 3 ? polygonAreaKm2([...pts, pts[0]]) : 0);
+    setDrawPreview(mapObj.current, { points: pts });
+  }
   function areaClick(e) {
     const pts = drawRef.current;
     if (pts.length >= MAX_STUDY_AREA_VERTICES) {
-      setMessage(`En fazla ${MAX_STUDY_AREA_VERTICES} k\xF6\u015Fe se\xE7ebilirsiniz. Alan\u0131 tamamlay\u0131n veya iptal edip yeniden \xE7izin.`);
+      setMessage(`You can place up to ${MAX_STUDY_AREA_VERTICES} corners. Finish the area, or cancel and draw again.`);
       return;
     }
-    pts.push([e.latlng.lng, e.latlng.lat]);
-    setDrawCount(pts.length);
-    setDrawAreaKm2(pts.length >= 3 ? polygonAreaKm2([...pts, pts[0]]) : 0);
-    if (drawPreviewRef.current) mapObj.current.removeLayer(drawPreviewRef.current);
-    const latlngs = pts.map(([lng, lat]) => [lat, lng]);
-    drawPreviewRef.current = L.layerGroup().addTo(mapObj.current);
-    if (pts.length >= 3) L.polygon(latlngs, { color: "#df805e", weight: 2, fillColor: "#f1b08a", fillOpacity: 0.23, dashArray: "6 4", interactive: false }).addTo(drawPreviewRef.current);
-    else if (pts.length >= 2) L.polyline(latlngs, { color: "#b86d38", weight: 2, dashArray: "6 4", interactive: false }).addTo(drawPreviewRef.current);
-    latlngs.forEach((ll) => L.circleMarker(ll, { radius: 5, color: "#fff", weight: 2, fillColor: "#b86d38", fillOpacity: 1, interactive: false }).addTo(drawPreviewRef.current));
+    pts.push([e.lngLat.lng, e.lngLat.lat]);
+    showPoints(pts);
   }
   function undoAreaPoint() {
     const pts = drawRef.current;
     if (!pts?.length) return;
     pts.pop();
-    setDrawCount(pts.length);
-    setDrawAreaKm2(pts.length >= 3 ? polygonAreaKm2([...pts, pts[0]]) : 0);
-    if (drawPreviewRef.current) {
-      mapObj.current.removeLayer(drawPreviewRef.current);
-      drawPreviewRef.current = null;
-    }
-    if (!pts.length) return;
-    const latlngs = pts.map(([lng, lat]) => [lat, lng]);
-    drawPreviewRef.current = L.layerGroup().addTo(mapObj.current);
-    if (pts.length >= 3) L.polygon(latlngs, { color: "#df805e", weight: 2, fillColor: "#f1b08a", fillOpacity: 0.23, dashArray: "6 4", interactive: false }).addTo(drawPreviewRef.current);
-    else if (pts.length >= 2) L.polyline(latlngs, { color: "#b86d38", weight: 2, dashArray: "6 4", interactive: false }).addTo(drawPreviewRef.current);
-    latlngs.forEach((ll) => L.circleMarker(ll, { radius: 5, color: "#fff", weight: 2, fillColor: "#b86d38", fillOpacity: 1, interactive: false }).addTo(drawPreviewRef.current));
+    showPoints(pts);
   }
   function cancelArea() {
-    const map = mapObj.current;
-    if (drawPreviewRef.current) {
-      map.removeLayer(drawPreviewRef.current);
-      drawPreviewRef.current = null;
-    }
+    setDrawPreview(mapObj.current);
     dragStartRef.current = null;
-    map.off("click", areaClick);
-    map.off("mousedown", startRectangle);
-    map.off("mousemove", moveRectangle);
-    map.off("mouseup", finishRectangle);
-    map.dragging.enable();
-    map.getContainer().classList.remove("drawing");
-    setAreaMode(false);
+    setAreaMode(false); // the drawing effect's cleanup detaches the map handlers
     setDrawCount(0);
     setDrawAreaKm2(0);
   }
@@ -460,34 +311,33 @@ function App() {
     setAreaName(feature.properties.name);
     setAnalysis(null);
     setLayers((v) => v.filter((l) => l.kind !== "result"));
-    mapObj.current.fitBounds(L.geoJSON(feature).getBounds(), { padding: [40, 40] });
-    setMessage("K\u0131z\u0131lay \xE7al\u0131\u015Fma alan\u0131 haz\u0131r. Ger\xE7ek bina ayak izlerini Veri Ke\u015Ffi b\xF6l\xFCm\xFCnden y\xFCkleyin.");
+    fitTo(mapObj.current, feature);
+    setMessage("Kızılay study area is ready. Load real building footprints from the Data panel.");
   }
   async function loadOsmBuildings() {
     if (!area) return;
     if (area.areaKm2 > MAX_STUDY_AREA_KM2) {
-      setProviderStatus(`\u0130ndirme s\u0131n\u0131r\u0131 ${MAX_STUDY_AREA_KM2} km\xB2. Daha k\xFC\xE7\xFCk bir \xE7al\u0131\u015Fma alan\u0131 \xE7izin.`);
+      setMessage(`The download limit is ${MAX_STUDY_AREA_KM2} km². Draw a smaller study area.`);
       return;
     }
     setOsmBusy(true);
-    setProviderStatus("Microsoft veri katalo\u011Funa ba\u011Flan\u0131l\u0131yor\u2026");
+    setMessage("Connecting to the Microsoft data catalogue…");
     try {
-      const data = await fetchMicrosoftBuildings(area.feature);
+      const { data, out, coverage, inside } = await loadMicrosoftBuildings(area);
       const layer = { id: `microsoft-${createId()}`, areaId: area.id, name: "Microsoft ML building footprints", source: "Microsoft Global ML \xB7 CDLA-Permissive-2.0", sourceId: "microsoft-buildings", visible: true, data, kind: "platform" };
       setSelected(layer.id);
       if (data.features.length) {
-        const out = countBuildings(data.features, area), coverage = calculateBuildingCoverage(data.features, area), rings = area.feature.geometry.coordinates, inside = data.features.filter((f) => geometryIntersectsArea(f.geometry, rings));
         setAnalysis({ ...out, ...coverage, layerName: layer.name, areaKm2: area.areaKm2 });
         recordAreaComparison(area, { count: out.count, densityKm2: out.densityKm2, coveragePercent: coverage.coveragePercent, areaKm2: area.areaKm2 }, layer.name);
         setLayers((v) => [...v.filter((l) => l.source !== "Microsoft Global ML \xB7 CDLA-Permissive-2.0" && l.kind !== "result"), layer, { id: "building-density", name: "Building Density \xB7 result", source: "Building Density", visible: true, kind: "result", data: { type: "FeatureCollection", features: inside } }]);
-        setProviderStatus(`${data.features.length} Microsoft bina izi y\xFCklendi; alan i\xE7indeki bina say\u0131s\u0131: ${out.count}.`);
+        setMessage(`${data.features.length.toLocaleString("en-US")} Microsoft footprints loaded; ${out.count.toLocaleString("en-US")} buildings inside the area.`);
       } else {
         setLayers((v) => [...v.filter((l) => l.source !== "Microsoft Global ML \xB7 CDLA-Permissive-2.0"), layer]);
         setAnalysis(null);
-        setProviderStatus("Veri kareleri indirildi ancak \xE7al\u0131\u015Fma alan\u0131yla kesi\u015Fen bina izi bulunamad\u0131.");
+        setMessage("The data tiles downloaded, but no footprint intersects the study area.");
       }
     } catch (err) {
-      setProviderStatus(`Microsoft bina verisi al\u0131namad\u0131: ${err.message}`);
+      setMessage(`Microsoft building data could not be loaded: ${err.message}`);
     } finally {
       setOsmBusy(false);
     }
@@ -495,17 +345,17 @@ function App() {
   async function loadOsmContext() {
     if (!area) return;
     if (area.areaKm2 > 5) {
-      setMessage("OpenStreetMap i\xE7in alan s\u0131n\u0131r\u0131 5 km\xB2. Daha k\xFC\xE7\xFCk bir alan se\xE7in.");
+      setMessage("OpenStreetMap requests are limited to 5 km². Choose a smaller area.");
       return;
     }
     setOsmContextBusy(true);
-    setMessage("OpenStreetMap yol ve hizmet verileri al\u0131n\u0131yor\u2026");
+    setMessage("Loading OpenStreetMap streets and services…");
     try {
       const feature = { ...area.feature, properties: { ...area.feature.properties, areaKm2: area.areaKm2 } }, data = await fetchAreaContext(feature), layer = { id: "osm-context-" + area.id, name: "OpenStreetMap \xB7 streets & services", source: "OpenStreetMap \xB7 Overpass API", sourceId: "openstreetmap-context", visible: true, data, kind: "platform", theme: "osm-context" };
       setLayers((values) => [...values.filter((item) => !(item.theme === "osm-context" && item.areaId === area.id)), { ...layer, areaId: area.id }]);
       setMessage("OpenStreetMap: " + data.features.length.toLocaleString("en-US") + " roads and places added.");
     } catch (error) {
-      setMessage("OpenStreetMap verisi al\u0131namad\u0131: " + error.message);
+      setMessage("OpenStreetMap data could not be loaded: " + error.message);
     } finally {
       setOsmContextBusy(false);
     }
@@ -513,13 +363,13 @@ function App() {
   async function addCopernicusImperviousness() {
     if (!area) return;
     setCopernicusBusy(true);
-    setMessage("Copernicus 2024 harita servisi kontrol ediliyor\u2026");
+    setMessage("Checking the Copernicus 2024 map service…");
     try {
       const service = await findImperviousness2024Layer(), layer = { id: "copernicus-imperviousness-2024", name: "Imperviousness Density \xB7 2024", source: "Copernicus Land Monitoring Service \xB7 2024 \xB7 10 m", sourceId: "copernicus-imperviousness-2024", visible: true, kind: "platform", data: { type: "FeatureCollection", features: [] }, remoteLayer: service };
       setLayers((values) => [...values.filter((item) => item.id !== layer.id), layer]);
-      setMessage("Copernicus ge\xE7irimsiz y\xFCzey katman\u0131 haritaya eklendi. Bu MVP s\xFCr\xFCm\xFCnde g\xF6r\xFCnt\xFClenir; alan ortalamas\u0131 hen\xFCz hesaplanm\u0131yor.");
+      setMessage("Copernicus imperviousness layer added. It is shown on the map only; area averages are not calculated yet.");
     } catch (error) {
-      setMessage("Copernicus katman\u0131 eklenemedi: " + error.message);
+      setMessage("The Copernicus layer could not be added: " + error.message);
     } finally {
       setCopernicusBusy(false);
     }
@@ -527,13 +377,13 @@ function App() {
   async function addCopernicusBuiltUp() {
     if (!area) return;
     setCopernicusBusy(true);
-    setMessage("Copernicus built-up katman\u0131 kontrol ediliyor\u2026");
+    setMessage("Checking the Copernicus built-up layer…");
     try {
       const service = await findImperviousBuiltUp2024Layer(), layer = { id: "copernicus-impervious-built-up-2024", name: "Impervious Built-Up \xB7 2024", source: "Copernicus Land Monitoring Service \xB7 2024 \xB7 10 m \xB7 binary", sourceId: "copernicus-impervious-built-up-2024", visible: true, kind: "platform", data: { type: "FeatureCollection", features: [] }, remoteLayer: { ...service, version: "1.3.0", attribution: "Copernicus Land Monitoring Service \xB7 Impervious Built-Up 2024" } };
       setLayers((values) => [...values.filter((item) => item.id !== layer.id), layer]);
-      setMessage("Copernicus Impervious Built-Up 2024 katman\u0131 eklendi. Bu, bina var/yok raster\u0131d\u0131r; bina ayak izi say\u0131m\u0131 de\u011Fildir.");
+      setMessage("Copernicus Impervious Built-Up 2024 added. It is a built-up presence raster, not a building footprint count.");
     } catch (error) {
-      setMessage("Copernicus built-up katman\u0131 eklenemedi: " + error.message);
+      setMessage("The Copernicus built-up layer could not be added: " + error.message);
     } finally {
       setCopernicusBusy(false);
     }
@@ -541,13 +391,13 @@ function App() {
   async function loadElevation() {
     if (!area) return;
     setElevationBusy(true);
-    setMessage("Copernicus GLO-90 y\xFCkseklik \xF6rnekleri al\u0131n\u0131yor\u2026");
+    setMessage("Loading Copernicus GLO-90 elevation samples…");
     try {
       const result = await fetchElevationGrid(area.feature, area.areaKm2), layer = { id: "dem-grid-" + area.id, areaId: area.id, name: "Elevation & slope \xB7 Copernicus GLO-90", source: "Open-Meteo Elevation API \xB7 Copernicus DEM GLO-90 \xB7 90 m", sourceId: "dem-elevation", visible: true, kind: "platform", theme: "dem-grid", displayMode: "elevation", demSummary: result.summary, data: result.data };
       setLayers((current2) => [...current2.filter((item) => !(item.theme === "dem-grid" && item.areaId === area.id)), layer]);
-      setMessage(result.summary.sampleCount + " DEM \xF6rne\u011Fi y\xFCklendi \xB7 \xF6rnek aral\u0131\u011F\u0131 yakla\u015F\u0131k " + result.summary.sampleSpacingMeters + " m.");
+      setMessage(result.summary.sampleCount + " DEM samples loaded · sample spacing about " + result.summary.sampleSpacingMeters + " m.");
     } catch (error) {
-      setMessage("DEM verisi al\u0131namad\u0131: " + error.message);
+      setMessage("Elevation data could not be loaded: " + error.message);
     } finally {
       setElevationBusy(false);
     }
@@ -555,11 +405,11 @@ function App() {
   async function loadModeledAirQuality() {
     if (!area) return;
     setAirQualityBusy(true);
-    setAirQualityStatus("\xC7al\u0131\u015Fma alan\u0131 merkezindeki model tahmini al\u0131n\u0131yor\u2026");
+    setAirQualityStatus("Loading the model estimate for the study-area centre…");
     try {
       const data = await fetchAirQualityEstimate(area.feature), layer = { id: "air-quality-model-" + area.id, name: "Air quality model \xB7 CAMS", source: "Open-Meteo \xB7 CAMS \xB7 model grid ~11 km", sourceId: "cams-air-quality", visible: true, data, kind: "platform", theme: "air-quality", areaId: area.id };
       setLayers((values) => [...values.filter((item) => !(item.theme === "air-quality" && item.areaId === area.id)), layer]);
-      setAirQualityStatus("Model tahmini eklendi \xB7 " + (data.metadata.modelTime || "") + " \xB7 yakla\u015F\u0131k 11 km \xE7\xF6z\xFCn\xFCrl\xFCk.");
+      setAirQualityStatus("Model estimate added · " + (data.metadata.modelTime || "") + " · about 11 km resolution.");
     } catch (error) {
       setAirQualityStatus(error.message);
     } finally {
@@ -569,19 +419,18 @@ function App() {
   async function loadNeighborhoodPopulation() {
     const district = districts.find((item) => String(item.osm_id) === String(districtId));
     if (!district) {
-      setPopulationStatus("\xD6nce bir Ankara il\xE7esi se\xE7in.");
+      setPopulationStatus("Choose an Ankara district first.");
       return;
     }
     setPopulationBusy(true);
-    setPopulationStatus(district.ad + " mahalle n\xFCfus verisi y\xFCkleniyor\u2026");
+    setPopulationStatus(district.ad + ": loading neighborhood population…");
     try {
       const data = await fetchDistrictNeighborhoods(district.osm_id), id = "tuik-neighborhoods-" + district.osm_id, mapped = data.features.filter((feature) => feature.properties?.g === "s" && feature.geometry && ["Polygon", "MultiPolygon"].includes(feature.geometry.type)).length, layer = { id, name: "Ankara \xB7 " + district.ad + " neighborhoods", source: "T\xDC\u0130K ADNKS 2025 \xB7 OSM boundary overlay", sourceId: "tuik-neighborhoods", kind: "platform", theme: "population-density", visible: true, data };
       setLayers((values) => [...values.filter((item) => item.id !== id), layer]);
-      const bounds = L.geoJSON(data).getBounds();
-      if (bounds.isValid()) mapObj.current.fitBounds(bounds, { padding: [40, 40] });
-      setPopulationStatus(district.ad + ": " + data.features.length + " kay\u0131t \xB7 " + mapped + " mahallede harita s\u0131n\u0131r\u0131 var. Haritadaki mahalleye t\u0131klayarak n\xFCfusu g\xF6r.");
+      fitTo(mapObj.current, data);
+      setPopulationStatus(district.ad + ": " + data.features.length + " records · " + mapped + " neighborhoods have a map boundary. Click a neighborhood on the map to see its population.");
     } catch (error) {
-      setPopulationStatus("Mahalle verisi al\u0131namad\u0131: " + error.message);
+      setPopulationStatus("Neighborhood data could not be loaded: " + error.message);
     } finally {
       setPopulationBusy(false);
     }
@@ -589,17 +438,17 @@ function App() {
   async function loadTransit() {
     if (!area) return;
     if (area.areaKm2 > 5) {
-      setMessage("Toplu ta\u015F\u0131ma verisi i\xE7in alan s\u0131n\u0131r\u0131 5 km\xB2. Daha k\xFC\xE7\xFCk bir alan se\xE7in.");
+      setMessage("Transit requests are limited to 5 km². Choose a smaller area.");
       return;
     }
     setTransitBusy(true);
-    setMessage("OpenStreetMap duraklar\u0131 ve haritalanm\u0131\u015F g\xFCzerg\xE2hlar al\u0131n\u0131yor\u2026");
+    setMessage("Loading OpenStreetMap stops and mapped routes…");
     try {
       const feature = { ...area.feature, properties: { ...area.feature.properties, areaKm2: area.areaKm2 } }, data = await fetchTransitData(feature), stopCount = data.metadata.stopCount, routeCount = data.metadata.routeSegmentCount, layer = { id: "osm-transit-" + area.id, name: "OpenStreetMap \xB7 transit", source: "OpenStreetMap \xB7 Overpass API", sourceId: "osm-transit", visible: true, data, kind: "platform", theme: "transit", areaId: area.id };
       setLayers((values) => [...values.filter((item) => !(item.theme === "transit" && item.areaId === area.id)), layer]);
-      setMessage(data.metadata.routeWarning ? `OpenStreetMap: ${stopCount} durak eklendi; g\xFCzerg\xE2hlar \u015Fu an al\u0131namad\u0131 (${data.metadata.routeWarning}).` : routeCount ? `OpenStreetMap: ${stopCount} durak ve ${routeCount} g\xFCzerg\xE2h par\xE7as\u0131 eklendi. Bunlar canl\u0131 tarife verisi de\u011Fildir.` : `OpenStreetMap: ${stopCount} durak eklendi; bu alanda haritalanm\u0131\u015F g\xFCzerg\xE2h ili\u015Fkisi bulunamad\u0131.`);
+      setMessage(data.metadata.routeWarning ? `OpenStreetMap: ${stopCount} stops added; routes could not be loaded right now (${data.metadata.routeWarning}).` : routeCount ? `OpenStreetMap: ${stopCount} stops and ${routeCount} route segments added. These are not live timetable data.` : `OpenStreetMap: ${stopCount} stops added; no mapped route relation was found in this area.`);
     } catch (error) {
-      setMessage("Toplu ta\u015F\u0131ma verisi al\u0131namad\u0131: " + error.message);
+      setMessage("Transit data could not be loaded: " + error.message);
     } finally {
       setTransitBusy(false);
     }
@@ -632,33 +481,29 @@ function App() {
     setAreaName(feature.properties.name);
     setAnalysis(null);
     setLayers((v) => v.filter((l) => l.kind !== "result"));
-    mapObj.current.fitBounds(L.geoJSON(feature).getBounds(), { padding: [40, 40] });
-    setMessage("\xC7al\u0131\u015Fma alan\u0131: " + a.areaKm2.toFixed(2) + " km\xB2");
+    fitTo(mapObj.current, feature);
+    setMessage("Study area: " + a.areaKm2.toFixed(2) + " km²");
   }
   function finishArea() {
     const pts = drawRef.current;
     if (pts.length < 3) {
-      setMessage("Alan\u0131 bitirmek i\xE7in en az 3 k\xF6\u015Fe se\xE7in.");
+      setMessage("Place at least 3 corners to finish the area.");
       return;
     }
     if (pts.length > MAX_STUDY_AREA_VERTICES) {
-      setMessage("Alan en fazla " + MAX_STUDY_AREA_VERTICES + " k\xF6\u015Fe i\xE7erebilir.");
+      setMessage("An area can have at most " + MAX_STUDY_AREA_VERTICES + " corners.");
       return;
     }
     const ring = [...pts, pts[0]], feature = { type: "Feature", properties: { name: "Area " + (comparison.length + 1) }, geometry: { type: "Polygon", coordinates: [ring] } }, areaKm2 = polygonAreaKm2(ring);
     if (areaKm2 > MAX_STUDY_AREA_KM2) {
-      setMessage("\xC7al\u0131\u015Fma alan\u0131 " + areaKm2.toFixed(1) + " km\xB2. MVP s\u0131n\u0131r\u0131 " + MAX_STUDY_AREA_KM2 + " km\xB2; daha k\xFC\xE7\xFCk bir alan \xE7izin.");
+      setMessage("The study area is " + areaKm2.toFixed(1) + " km². The limit is " + MAX_STUDY_AREA_KM2 + " km²; draw a smaller area.");
       return;
     }
     commitArea(feature, areaKm2);
   }
   function clearArea() {
-    const map = mapObj.current;
     if (areaMode) cancelArea();
-    if (map && area?._leaflet) map.removeLayer(area._leaflet);
-    area?._editHandles?.forEach((handle) => map?.removeLayer(handle));
-    if (drawPreviewRef.current && map) map.removeLayer(drawPreviewRef.current);
-    drawPreviewRef.current = null;
+    setDrawPreview(mapObj.current);
     drawRef.current = [];
     dragStartRef.current = null;
     setDrawCount(0);
@@ -668,32 +513,31 @@ function App() {
     setAreaName("");
     setAnalysis(null);
     setLayers((v) => v.filter((l) => l.kind !== "result"));
-    setMessage("\xC7al\u0131\u015Fma alan\u0131 ve k\xF6\u015Fe noktalar\u0131 temizlendi.");
+    setMessage("Study area and its corners cleared.");
   }
-  function runAnalysis() {
+  async function runAnalysis() {
     const src = layers.find((l) => l.id === selected);
     if (!src) {
-      setMessage("\xD6nce bir kullan\u0131c\u0131 katman\u0131 se\xE7in.");
+      setMessage("Choose a building layer first.");
       return;
     }
-    if (src.source?.startsWith("Microsoft Global ML") && area && src.areaId && src.areaId !== area.id) {
-      setMessage("Bu bina katman\u0131 ba\u015Fka bir \xE7al\u0131\u015Fma alan\u0131 i\xE7in indirildi. Soldaki \u201CLoad footprints for this area & analyze\u201D d\xFC\u011Fmesini kullan\u0131n.");
+    const microsoft = src.source?.startsWith("Microsoft Global ML");
+    if (microsoft && area && src.areaId && src.areaId !== area.id) {
+      setMessage("This building layer was downloaded for another study area. Use “Add buildings to map” under Data → Built form.");
       return;
     }
-    const features = src.source?.startsWith("Microsoft Global ML") ? src.data.features.map(asBuildingFeature) : src.data.features;
-    const out = countBuildings(features, area), coverage = calculateBuildingCoverage(features, area);
-    setAnalysis({ ...out, ...coverage, layerName: src.name, areaKm2: area?.areaKm2 || null });
-    if (area) recordAreaComparison(area, { count: out.count, densityKm2: out.densityKm2, coveragePercent: coverage.coveragePercent, areaKm2: area.areaKm2 }, src.name);
-    const rings = area?.feature.geometry.coordinates || null;
-    setLayers((v) => v.filter((l) => l.kind !== "result").concat({ id: "building-density", name: "Building Density \xB7 result", source: "Building Density", visible: true, kind: "result", data: { type: "FeatureCollection", features: features.filter((f) => f.properties?.building && (!rings || geometryIntersectsArea(f.geometry, rings))) } }));
-    setMessage(out.count ? `${out.count} bina analiz edildi.` : "Bina etiketi bulunan nesne yok. OSM i\xE7in \u201Cbuilding\u201D \xF6zelli\u011Fi gerekli.");
+    setMessage("Analysing buildings…");
+    try {
+      const { out, coverage, inside } = await analyzeBuildings(src.data.features, area, { microsoft });
+      setAnalysis({ ...out, ...coverage, layerName: src.name, areaKm2: area?.areaKm2 || null });
+      if (area) recordAreaComparison(area, { count: out.count, densityKm2: out.densityKm2, coveragePercent: coverage.coveragePercent, areaKm2: area.areaKm2 }, src.name);
+      setLayers((v) => v.filter((l) => l.kind !== "result").concat({ id: "building-density", name: "Building Density \xB7 result", source: "Building Density", visible: true, kind: "result", data: { type: "FeatureCollection", features: inside } }));
+      setMessage(out.count ? `${out.count.toLocaleString("en-US")} buildings analysed.` : "No feature has a building tag. OpenStreetMap data needs a “building” attribute.");
+    } catch (err) {
+      setMessage("The analysis failed: " + err.message);
+    }
   }
   function toggle(id) {
-    const layer = layers.find((item) => item.id === id), map = mapObj.current;
-    if (layer?._leaflet && map) {
-      if (layer.visible) map.removeLayer(layer._leaflet);
-      else if (!map.hasLayer(layer._leaflet)) map.addLayer(layer._leaflet);
-    }
     setLayers((v) => v.map((l) => l.id === id ? { ...l, visible: !l.visible } : l));
   }
   function updateLayerStyle(id, style) {
@@ -709,12 +553,6 @@ function App() {
     });
   }
   function remove(id) {
-    const layer = layers.find((item) => item.id === id), map = mapObj.current;
-    if (layer?._tileFallbackTimer) {
-      clearTimeout(layer._tileFallbackTimer);
-      layer._tileFallbackTimer = null;
-    }
-    if (layer?._leaflet && map?.hasLayer(layer._leaflet)) map.removeLayer(layer._leaflet);
     setLayers((v) => v.filter((item) => item.id !== id));
     if (selected === id) setSelected("");
   }
@@ -824,7 +662,7 @@ function App() {
           </div>
           <div className="drawactions">{drawShape === "polygon" && <button className="btn ghost" onClick={undoAreaPoint} disabled={drawCount === 0}><Icon name="undo" size={14} /> Undo point</button>}<button className="btn ghost" onClick={cancelArea}>Cancel</button>{drawShape === "polygon" && <button className="btn primary" disabled={drawCount < 3 || drawAreaKm2 > MAX_STUDY_AREA_KM2} onClick={finishArea}><Icon name="check" size={14} /> Finish area</button>}</div>
         </div>}
-        {(visibleLayers.length > 0 || area) && <div className="legend"><b>Legend</b><span><i className="legendbase" />Street basemap · OpenStreetMap</span>{visibleLayers.map((layer) => <span key={layer.id}><i className={layer.theme === "dem-grid" ? "legenddem legenddem-" + (layer.style?.demView || layer.displayMode || "elevation") : layer.legendClass || "legendcopernicus"} style={!layer.remoteLayer && layer.theme !== "dem-grid" ? { background: layer.style?.color || "#82998a" } : void 0} />{layer.legendLabel || (layer.theme === "dem-grid" ? (layer.style?.demView || layer.displayMode || "elevation").toUpperCase() + " \xB7 Copernicus GLO-90" : layer.name)}</span>)}{area && <span><i className="legendarea" />Study area</span>}</div>}
+        {(visibleLayers.length > 0 || area) && <div className="legend"><b>Legend</b><span><i className="legendbase" />Basemap · OpenFreeMap, OpenStreetMap</span>{visibleLayers.map((layer) => <span key={layer.id}><i className={layer.theme === "dem-grid" ? "legenddem legenddem-" + demView(layer) : layer.remoteLayer ? "legendcopernicus" : undefined} style={!layer.remoteLayer && layer.theme !== "dem-grid" ? { background: layerColor(layer) } : void 0} />{layer.theme === "dem-grid" ? demView(layer)[0].toUpperCase() + demView(layer).slice(1) + " \xB7 Copernicus GLO-90" : layer.name}</span>)}{area && <span><i className="legendarea" />Study area</span>}</div>}
       </div>
       <footer className="statusbar" aria-label="Map status">
         <span className="scale" title="Map scale"><span className="scalebar" aria-hidden="true"><i /><i /><i /><i /></span><span className="num">{scaleMeters >= 1000 ? (scaleMeters / 1000).toFixed(1) + " km" : Math.round(scaleMeters) + " m"}</span></span>

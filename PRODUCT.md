@@ -29,12 +29,12 @@ Every number is tied to a named open source with its date, resolution, licence a
 
 ## Capabilities and Constraints
 
-- Map: Leaflet + OpenStreetMap tiles. Study area drawing as rectangle or polygon.
+- Map: MapLibre GL (WebGL) on the OpenFreeMap "positron" vector basemap (OpenStreetMap data, no key). Study area drawing as rectangle or polygon. Microsoft footprint download and building analysis run in a Web Worker.
 - Connectors: Microsoft building footprints, WorldPop age/sex profile, TÜİK ADNKS neighborhood population (Ankara), OSM streets/services and transit, Copernicus imperviousness and built-up WMS, Open-Meteo/CAMS air quality, Copernicus DEM GLO-90 terrain. Catalogue-only: tree cover, Urban Atlas, TÜİK SES, ABB services.
 - Indicators: building count, density, clipped footprint coverage, population density, ages 0–19 / 65+, six-axis comparison profile.
 - Exports: footprints GeoJSON, summary CSV, project JSON.
 - Account API: Go + SQLite (`server/`); 50 MB per project, 50 projects / 500 MB per user.
-- UI copy is mixed English (labels) and Turkish (messages, account flows). *(inferred, existing state)*
+- UI copy, messages, account flows and emails are English (unified 2026-12-10; proper nouns such as Kızılay, TÜİK stay as they are).
 
 ## Brand Commitments
 
