@@ -93,11 +93,12 @@ function parseDelimited(text) {
   return rows;
 }
 function normalizeHeader(value) {
+  // Lowercase before stripping accents: tr-TR maps "I" to dotless "ı", which the strip below would drop.
   return String(value || '')
+    .toLocaleLowerCase('tr-TR')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i')
-    .toLocaleLowerCase('tr-TR')
     .replace(/[^a-z0-9+]/g, '');
 }
 function numberValue(value) {
@@ -108,7 +109,7 @@ function numberValue(value) {
   const result = Number(text);
   return Number.isFinite(result) ? result : null;
 }
-function parseSesCsv(text) {
+export function parseSesCsv(text) {
   const [headers, ...rows] = parseDelimited(text),
     normalized = headers.map(normalizeHeader);
   const districtIndex = normalized.findIndex(
@@ -410,11 +411,13 @@ export default function OpportunityStudio({ area, layers = [], onAddLayer = () =
       if (recipe === 'flood') {
         const layer =
           floodLayers.find((item) => item.id === floodLayerId) ||
-          floodLayers.find((item) => /flood|inundation|taşkın|sel/i.test(item.name));
+          floodLayers.find((item) => /\b(?:flood|inundation|taşkın|sel)\b/i.test(item.name)) ||
+          (floodLayers.length === 1 ? floodLayers[0] : null);
         if (!layer) {
           setError((current) => ({
             ...current,
-            flood: 'Önce “Taşkın izi içe aktar” ile gözlenmiş flood extent poligon dosyası ekleyin.',
+            flood:
+              'Import an observed flood extent (polygon GeoJSON or GeoPackage) with Import, then choose it in the list.',
           }));
           return;
         }

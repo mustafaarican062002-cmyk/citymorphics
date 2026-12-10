@@ -1352,6 +1352,8 @@ select.input {
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
 }
 .scale {
   display: inline-flex;
@@ -1909,7 +1911,8 @@ select.input {
   }
 }
 @media (max-width: 860px) {
-  .app.has-panel {
+  .app.has-panel,
+  .app.has-panel.panel-wide {
     grid-template-columns: 72px 320px minmax(0, 1fr);
   }
   .top-actions .btn.ghost span {

@@ -1,4 +1,4 @@
-import { OVERPASS_ENDPOINTS, overpassError } from './openstreetmap.js';
+import { overpassQuery } from './openstreetmap.js';
 const MAX_TRANSIT_AREA_KM2 = 5;
 const ROUTE_TYPES = new Set(['bus', 'tram', 'trolleybus', 'subway', 'train', 'light_rail']);
 
@@ -117,26 +117,7 @@ export async function fetchTransitData(feature) {
     throw new Error(`Transit queries are limited to ${MAX_TRANSIT_AREA_KM2} km². Select a smaller area.`);
   }
   const queries = buildTransitQueries(bounds);
-  async function request(query) {
-    let lastError;
-    for (const endpoint of OVERPASS_ENDPOINTS) {
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          body: `data=${encodeURIComponent(query)}`,
-          signal: AbortSignal.timeout(30000),
-        });
-        if (!response.ok) {
-          throw await overpassError(response, 'Overpass query');
-        }
-        return await response.json();
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error('Could not reach the Overpass service.');
-  }
+  const request = (query) => overpassQuery(query, { what: 'Overpass query', timeoutMs: 30000 });
 
   const stopPayload = await request(queries.stops);
   const stopFeatures = transitElementsToFeatures(stopPayload.elements || []);
