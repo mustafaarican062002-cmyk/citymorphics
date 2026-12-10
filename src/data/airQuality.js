@@ -8,7 +8,7 @@ function getRing(feature) {
       ? geometry.coordinates?.[0]?.[0]
       : null;
   if (!Array.isArray(ring) || ring.length < 4) {
-    throw new Error('Hava kalitesi tahmini için önce geçerli bir çalışma alanı seçin.');
+    throw new Error('Select a valid study area before estimating air quality.');
   }
   return ring;
 }
@@ -24,9 +24,9 @@ export async function fetchAirQualityEstimate(feature) {
     timezone: 'auto',
   });
   const response = await fetch(`${AIR_QUALITY_API}?${params}`, { signal: AbortSignal.timeout(25000) });
-  if (!response.ok) throw new Error(`Hava kalitesi servisi yanıt vermedi (${response.status}).`);
+  if (!response.ok) throw new Error(`The air quality service did not respond (${response.status}).`);
   const payload = await response.json();
-  if (!payload.current) throw new Error('Servis bu konum için güncel model verisi döndürmedi.');
+  if (!payload.current) throw new Error('The service returned no current model data for this location.');
 
   const values = [
     ['European AQI', payload.current.european_aqi, 'index'],
@@ -36,7 +36,7 @@ export async function fetchAirQualityEstimate(feature) {
     ['O₃', payload.current.ozone, payload.current_units?.ozone || 'μg/m³'],
   ].filter(([, value]) => value !== null && value !== undefined && Number.isFinite(Number(value)))
     .map(([parameter, value, unit]) => ({ parameter, value: Number(value), unit }));
-  if (!values.length) throw new Error('Servis ölçüm değeri döndürmedi.');
+  if (!values.length) throw new Error('The service returned no measurements.');
 
   return {
     type: 'FeatureCollection',

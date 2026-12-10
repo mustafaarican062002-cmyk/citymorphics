@@ -4,7 +4,7 @@ const ROUTE_TYPES = new Set(['bus', 'tram', 'trolleybus', 'subway', 'train', 'li
 
 function boundsOf(feature) {
   const ring = feature?.geometry?.coordinates?.[0];
-  if (!Array.isArray(ring) || ring.length < 4) throw new Error('Önce geçerli bir çalışma alanı seçin.');
+  if (!Array.isArray(ring) || ring.length < 4) throw new Error('Select a valid study area first.');
   const longitudes = ring.map(point => point[0]);
   const latitudes = ring.map(point => point[1]);
   return {
@@ -91,7 +91,7 @@ export async function fetchTransitData(feature) {
   const bounds = boundsOf(feature);
   const areaKm2 = Number(feature?.properties?.areaKm2);
   if (Number.isFinite(areaKm2) && areaKm2 > MAX_TRANSIT_AREA_KM2) {
-    throw new Error(`Toplu taşıma verisi için alan sınırı ${MAX_TRANSIT_AREA_KM2} km². Daha küçük bir alan seçin.`);
+    throw new Error(`Transit queries are limited to ${MAX_TRANSIT_AREA_KM2} km². Select a smaller area.`);
   }
   const queries = buildTransitQueries(bounds);
   async function request(query) {
@@ -107,15 +107,15 @@ export async function fetchTransitData(feature) {
         if (!response.ok) {
           const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
           throw new Error(response.status === 429
-            ? 'Overpass sorgu servisi yoğun (429). Biraz sonra yeniden deneyin.'
-            : `Overpass sorgusu başarısız (${response.status})${detail ? `: ${detail}` : ''}`);
+            ? 'The Overpass query service is busy (429). Try again in a moment.'
+            : `Overpass query failed (${response.status})${detail ? `: ${detail}` : ''}`);
         }
         return await response.json();
       } catch (error) {
         lastError = error;
       }
     }
-    throw lastError || new Error('Overpass servisine ulaşılamadı.');
+    throw lastError || new Error('Could not reach the Overpass service.');
   }
 
   const stopPayload = await request(queries.stops);
@@ -136,8 +136,8 @@ export async function fetchTransitData(feature) {
   }
   const features = [...stopFeatures, ...routeFeatures];
   if (!features.length) {
-    if (routeWarning) throw new Error(`Durak bulunamadı; güzergâh servisi de yanıt vermedi: ${routeWarning}`);
-    throw new Error('Bu alanda OSM toplu taşıma durağı veya güzergâh kaydı bulunamadı.');
+    if (routeWarning) throw new Error(`No stops found, and the route query failed too: ${routeWarning}`);
+    throw new Error('No OSM transit stops or routes found in this area.');
   }
   return {
     type: 'FeatureCollection', features,

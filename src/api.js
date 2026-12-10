@@ -19,21 +19,21 @@ export async function api(method, path, body) {
 export const clearCsrf = () => { csrf = ''; };
 
 const messages = {
-  invalid_credentials: 'E-posta veya şifre hatalı.',
-  email_taken: 'Bu e-posta ile zaten bir hesap var.',
-  weak_password: 'Şifre 10 ile 128 karakter arasında olmalı.',
-  invalid_email: 'Geçerli bir e-posta adresi girin.',
-  rate_limited: 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.',
-  email_unverified: 'Kaydetmeden önce e-posta adresinizi doğrulayın.',
-  invalid_token: 'Bağlantı geçersiz ya da süresi dolmuş.',
-  too_large: 'Proje 50 MB sınırını aşıyor. Büyük katmanları kaldırıp tekrar deneyin.',
-  project_limit: 'En fazla 50 proje kaydedebilirsiniz.',
-  storage_limit: 'Hesabınızın 500 MB depolama alanı doldu.',
-  server_full: 'Sunucuda yer kalmadı. Lütfen daha sonra tekrar deneyin.',
-  invalid_project: 'Proje biçimi geçersiz.',
-  invalid_name: 'Proje adı 1 ile 120 karakter arasında olmalı.',
-  not_found: 'Proje bulunamadı.',
-  unauthenticated: 'Oturumunuz kapanmış. Tekrar giriş yapın.',
+  invalid_credentials: 'Wrong email or password.',
+  email_taken: 'An account with this email already exists.',
+  weak_password: 'Password must be 10 to 128 characters.',
+  invalid_email: 'Enter a valid email address.',
+  rate_limited: 'Too many attempts. Try again in a few minutes.',
+  email_unverified: 'Verify your email address before saving.',
+  invalid_token: 'This link is invalid or has expired.',
+  too_large: 'The project is over the 50 MB limit. Remove large layers and try again.',
+  project_limit: 'You can save up to 50 projects.',
+  storage_limit: 'Your 500 MB of account storage is full.',
+  server_full: 'The server is out of space. Try again later.',
+  invalid_project: 'Invalid project format.',
+  invalid_name: 'Project name must be 1 to 120 characters.',
+  not_found: 'Project not found.',
+  unauthenticated: 'Your session has ended. Sign in again.',
 };
 
-export const errorText = err => messages[err?.code] || (err?.code ? `Sunucu hatası (${err.code}).` : err?.message || 'Bilinmeyen hata.');
+export const errorText = err => messages[err?.code] || (err?.code ? `Server error (${err.code}).` : err?.message || 'Unknown error.');

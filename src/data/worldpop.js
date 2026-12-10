@@ -11,7 +11,7 @@ async function postWorldPop(endpoint, geometry, year) {
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new Error(`WorldPop yanıt vermedi (${response.status})${detail ? `: ${detail.slice(0, 180)}` : '.'}`);
+    throw new Error(`WorldPop did not respond (${response.status})${detail ? `: ${detail.slice(0, 180)}` : '.'}`);
   }
   return response.json();
 }
@@ -19,7 +19,7 @@ async function postWorldPop(endpoint, geometry, year) {
 export async function fetchWorldPopProfile(feature, year = 2025) {
   const geometry = feature?.geometry || feature;
   if (!geometry || !['Polygon', 'MultiPolygon'].includes(geometry.type)) {
-    throw new Error('WorldPop için geçerli bir çalışma alanı poligonu gerekli.');
+    throw new Error('WorldPop needs a valid study area polygon.');
   }
 
   const response = await postWorldPop('agesex', geometry, year);
@@ -35,7 +35,7 @@ export async function fetchWorldPopProfile(feature, year = 2025) {
   };
 
   if (!Number.isFinite(totalPopulation) || totalPopulation < 0 || (!Object.keys(bands).length && !pyramid.length)) {
-    throw new Error('WorldPop yanıtında nüfus veya yaş grubu değerleri bulunamadı.');
+    throw new Error('The WorldPop response has no population or age group values.');
   }
 
   const youthPopulation = YOUTH_BANDS.reduce((sum, band) => sum + bandPopulation(band), 0);

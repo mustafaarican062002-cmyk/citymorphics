@@ -28,7 +28,7 @@ function pointInGeometry(point, geometry) {
 function makeGrid(feature, areaKm2) {
   const geometry = feature?.geometry;
   const parts = polygonParts(geometry);
-  if (!parts.length) throw new Error('Çalışma alanı polygon olmalı.');
+  if (!parts.length) throw new Error('The study area must be a polygon.');
   const coords = parts.flat(2);
   const minLng = Math.min(...coords.map(point => point[0]));
   const maxLng = Math.max(...coords.map(point => point[0]));
@@ -51,7 +51,7 @@ function makeGrid(feature, areaKm2) {
     if (points.length <= MAX_SAMPLES) return { points, stepMeters };
     stepMeters *= Math.sqrt(points.length / MAX_SAMPLES) * 1.05;
   }
-  if (points.length > MAX_SAMPLES) throw new Error('Çalışma alanında güvenli DEM örnekleme sınırı aşıldı. Daha küçük bir alan seçin.');
+  if (points.length > MAX_SAMPLES) throw new Error('The study area exceeds the safe elevation sampling limit. Select a smaller area.');
   return { points, stepMeters };
 }
 
@@ -66,10 +66,10 @@ async function queryElevations(points, signal) {
         longitude: batch.map(point => point.lng.toFixed(6)).join(','),
       });
       const response = await fetch(`https://api.open-meteo.com/v1/elevation?${params}`, { signal });
-      if (!response.ok) throw new Error(`Yükseklik servisi yanıt vermedi (${response.status}).`);
+      if (!response.ok) throw new Error(`The elevation service did not respond (${response.status}).`);
       const result = await response.json();
       if (!Array.isArray(result.elevation) || result.elevation.length !== batch.length) {
-        throw new Error('Yükseklik servisi beklenen örnekleri döndürmedi.');
+        throw new Error('The elevation service did not return the expected samples.');
       }
       return result.elevation;
     }));
@@ -119,10 +119,10 @@ function cellFeatures(samples, geometry, stepMeters) {
 
 export async function fetchElevationGrid(feature, areaKm2, { signal } = {}) {
   const { points, stepMeters } = makeGrid(feature, areaKm2);
-  if (!points.length) throw new Error('Bu çalışma alanında örneklenebilir kara hücresi bulunamadı.');
+  if (!points.length) throw new Error('No land cells to sample in this study area.');
   const elevations = await queryElevations(points, signal);
   const samples = points.map((point, index) => ({ ...point, elevation: elevations[index] })).filter(point => Number.isFinite(point.elevation));
-  if (!samples.length) throw new Error('Yükseklik verisi alınamadı.');
+  if (!samples.length) throw new Error('Could not get elevation data.');
   terrainMetrics(samples, stepMeters);
   const features = cellFeatures(samples, feature.geometry, stepMeters);
   const slopes = samples.map(sample => sample.slopeDeg);

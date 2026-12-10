@@ -3,7 +3,7 @@ const MAX_OSM_AREA_KM2 = 5;
 
 function boundsOf(feature) {
   const ring = feature?.geometry?.coordinates?.[0];
-  if (!Array.isArray(ring) || ring.length < 4) throw new Error('Önce geçerli bir çalışma alanı seçin.');
+  if (!Array.isArray(ring) || ring.length < 4) throw new Error('Select a valid study area first.');
   const lons = ring.map(point => point[0]);
   const lats = ring.map(point => point[1]);
   return { south: Math.min(...lats), west: Math.min(...lons), north: Math.max(...lats), east: Math.max(...lons) };
@@ -31,7 +31,7 @@ export async function fetchAreaContext(feature, { includeBuildings = false } = {
   const bounds = boundsOf(feature);
   const areaKm2 = Number(feature?.properties?.areaKm2);
   if (Number.isFinite(areaKm2) && areaKm2 > MAX_OSM_AREA_KM2) {
-    throw new Error(`OpenStreetMap için alan sınırı ${MAX_OSM_AREA_KM2} km². Daha küçük bir çalışma alanı seçin.`);
+    throw new Error(`OpenStreetMap queries are limited to ${MAX_OSM_AREA_KM2} km². Select a smaller study area.`);
   }
   const bbox = `${bounds.south},${bounds.west},${bounds.north},${bounds.east}`;
   const buildingQuery = includeBuildings ? `way["building"](${bbox});` : '';
@@ -48,18 +48,18 @@ export async function fetchAreaContext(feature, { includeBuildings = false } = {
       if (!response.ok) {
         const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
         throw new Error(response.status === 429
-          ? 'OpenStreetMap sorgu servisi şu an yoğun (429). Biraz sonra yeniden deneyin.'
-          : `OpenStreetMap sorgusu başarısız (${response.status})${detail ? `: ${detail}` : ''}`);
+          ? 'The OpenStreetMap query service is busy (429). Try again in a moment.'
+          : `OpenStreetMap query failed (${response.status})${detail ? `: ${detail}` : ''}`);
       }
       const payload = await response.json();
       const features = (payload.elements || []).map(toFeature).filter(Boolean);
-      if (!features.length) throw new Error('Bu alanda OSM yol veya hizmet kaydı bulunamadı.');
+      if (!features.length) throw new Error('No OSM roads or services found in this area.');
       return { type: 'FeatureCollection', features, metadata: { source: 'OpenStreetMap', timestamp: payload.osm3s?.timestamp_osm_base || null } };
     } catch (error) {
       lastError = error;
     }
   }
-  throw lastError || new Error('OpenStreetMap servisine ulaşılamadı.');
+  throw lastError || new Error('Could not reach the OpenStreetMap service.');
 }
 
 export async function fetchBuildingsForArea(feature) {
