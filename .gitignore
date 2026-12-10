@@ -8,3 +8,5 @@ work/
 *.log
 .DS_Store
 Thumbs.db
+deploy/data/
+server/data/

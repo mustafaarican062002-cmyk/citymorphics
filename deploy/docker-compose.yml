@@ -1,0 +1,20 @@
+name: citymorphics
+
+services:
+  app:
+    build:
+      context: ../server
+    env_file: .env
+    environment:
+      # inside the container the server must bind all interfaces; host-side exposure is set by `ports`
+      CITY_HTTP_ADDR: ":8797"
+      CITY_DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8797:8797"
+    volumes:
+      - ./data:/data # owned by uid 65532 (distroless nonroot), see deploy/README.md
+    restart: unless-stopped
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}

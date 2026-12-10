@@ -9,7 +9,7 @@ A browser-based urban planning workspace for exploring urban form, comparing stu
 - **GeoJSON**: native browser parsing.
 - **GeoPackage**: browser-side reading through `@ngageoint/geopackage`; vector feature tables are imported as a single layer. This is supported in the MVP, not deferred.
 - **Analysis**: pure JavaScript modules, separated from the UI; outputs are stored as `kind: result`, while imported files are `kind: user`.
-- **Session storage model**: files stay in browser memory and are not uploaded to a server. Persistence/authentication are out of scope.
+- **Session storage model**: without an account, files stay in browser memory and are not uploaded to a server. Signed-in users can save projects to their account and open a read-only share link (`/p/<token>`); see `server/` (Go + SQLite) and `deploy/README.md`. Live at https://city.rustapi.cloud.
 
 ## MVP scope
 
@@ -43,6 +43,7 @@ Neighborhood population totals are from TÜİK ADNKS 2025; the matching neighbor
 2. Run `npm install` in this directory.
 3. Run `npm run dev` and open the local URL Vite prints.
 4. Run `npm test` for the source-module checks, and `npm run build` to create the production bundle.
+5. Accounts and saved projects need the API: `cd server && go run .` (Go 1.26; listens on 127.0.0.1:8797, data in `server/data/`). Vite proxies `/api` to it. Use `CITY_PUBLIC_URL=http://localhost:5173` locally so cookies work without HTTPS. `go test ./...` runs its checks.
 <img width="1890" height="898" alt="Mobility1" src="https://github.com/user-attachments/assets/90cb0556-5cba-41f9-8183-da9d9964ccb9" />
 
 On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution policy blocks the npm PowerShell wrapper.
