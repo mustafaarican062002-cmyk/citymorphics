@@ -7,6 +7,7 @@
 - Static app: `/var/www/city.rustapi.cloud` (the `dist/` of `npm run build`).
 - API: `/opt/citymorphics`, `docker compose -f deploy/docker-compose.yml`. Data (SQLite + gzipped projects) in `deploy/data/`, secrets in `deploy/.env` (never committed).
 - nginx: `deploy/nginx-city.rustapi.cloud.conf`, uses the `*.rustapi.cloud` wildcard certificate. Its data-source proxies mirror `vite.config.js`: change both together.
+- nginx cache: the Microsoft building downloads (`/microsoft-data*`, dated and immutable, kept 30 days) and `/neighborhood-data/` (1 day) are cached in `/var/cache/nginx/city`, at most 1 GB. nginx creates that directory itself as long as `/var/cache/nginx` exists (it does once the nginx package is installed). Responses carry `X-Cache-Status: MISS|HIT|...`. Purge: `find /var/cache/nginx/city -type f -delete` (no restart needed: nginx treats a missing cache file as a miss). Overpass, WorldPop and OpenAQ (POST, per-query or task polling) are not cached.
 - DNS: `city.rustapi.cloud` already resolves to hostlab (31.210.42.139).
 
 ## First deploy
@@ -60,6 +61,31 @@ curl -fsS 'https://city.rustapi.cloud/open-meteo-air?latitude=39.92&longitude=32
 
 ```
 23 3 * * * root /opt/citymorphics/deploy/backup.sh >>/var/log/citymorphics-backup.log 2>&1
+```
+
+### Off-site copy (restic)
+
+Until `deploy/backup.env` exists the backups stay on hostlab only. To add the off-site copy:
+
+1. Create a private bucket at any S3-compatible provider (Backblaze B2, Cloudflare R2, AWS S3) and an access key limited to that bucket.
+2. On hostlab, as root:
+
+   ```sh
+   cd /opt/citymorphics
+   cp deploy/backup.env.example deploy/backup.env && chmod 600 deploy/backup.env   # fill in the repository URL and the key
+   (umask 077 && openssl rand -base64 32 >/root/.citymorphics-restic-password)     # keep a copy of this password outside hostlab
+   deploy/backup.sh && echo ok                                                      # the first run initialises the repository
+   ```
+
+Each run then uploads the new archive with `restic backup` and runs `restic forget --keep-within 7d --prune`, so the off-site copy keeps the same 7 days. If the upload fails the script exits non-zero (see `/var/log/citymorphics-backup.log`); the local archive is kept.
+
+Restore from off-site:
+
+```sh
+set -a && . /opt/citymorphics/deploy/backup.env && set +a
+restic snapshots
+restic restore latest --target /tmp/city-restore      # or a snapshot ID instead of latest
+# the archive is under /tmp/city-restore/var/backups/citymorphics/; continue as below
 ```
 
 Restore: stop the app, extract the archive, move `backup.db` to `deploy/data/city.db` (delete `city.db-wal`/`city.db-shm`), put `projects/` back, `chown -R 65532:65532 deploy/data`, start the app.

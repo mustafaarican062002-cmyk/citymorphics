@@ -53,9 +53,9 @@ func (logMail) send(_ context.Context, m message, kind string) error {
 }
 
 func verifyMail(link string) message {
-	return message{Subject: "CityMorphics: e-posta adresinizi doğrulayın", Text: "Merhaba,\n\nCityMorphics hesabınızı doğrulamak için bu bağlantıyı açın (48 saat geçerli):\n\n" + link + "\n\nBu hesabı siz açmadıysanız bu e-postayı yok sayabilirsiniz.\n"}
+	return message{Subject: "CityMorphics: verify your email address", Text: "Hello,\n\nOpen this link to verify your CityMorphics account (valid for 48 hours):\n\n" + link + "\n\nIf you did not create this account, you can ignore this email.\n"}
 }
 
 func resetMail(link string) message {
-	return message{Subject: "CityMorphics: şifre sıfırlama", Text: "Merhaba,\n\nŞifrenizi sıfırlamak için bu bağlantıyı açın (1 saat geçerli):\n\n" + link + "\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.\n"}
+	return message{Subject: "CityMorphics: reset your password", Text: "Hello,\n\nOpen this link to reset your password (valid for 1 hour):\n\n" + link + "\n\nIf you did not request this, you can ignore this email.\n"}
 }

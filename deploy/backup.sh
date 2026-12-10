@@ -15,5 +15,16 @@ tmp="$out/.city-$ts.tmp"
 tar -czf "$tmp" -C deploy/data backup.db projects
 rm -f deploy/data/backup.db
 [ -s "$tmp" ] || { echo "empty archive" >&2; rm -f "$tmp"; exit 1; }
-mv "$tmp" "$out/city-$ts.tar.gz"
+archive="$out/city-$ts.tar.gz"
+mv "$tmp" "$archive"
 find "$out" -name 'city-*.tar.gz' -mtime +"$keep_days" -delete
+# Off-site copy with restic, once deploy/backup.env exists (see README). A failure exits non-zero and keeps the local archive.
+if [ -f "$app/deploy/backup.env" ]; then
+    set -a
+    . "$app/deploy/backup.env"
+    set +a
+    restic cat config >/dev/null 2>&1 || restic init
+    restic backup "$archive"
+    # Every snapshot has a different file name, so group by host or nothing would ever be forgotten.
+    restic forget --group-by host --keep-within "${keep_days}d" --prune
+fi

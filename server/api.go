@@ -23,6 +23,7 @@ const (
 	maxProjectBody  = 50 << 20
 	maxUserProjects = 50
 	maxUserBytes    = 500 << 20
+	maxErrorBody    = 8 << 10
 )
 
 type config struct {
@@ -37,6 +38,7 @@ type server struct {
 	mail    sender
 	authLim *limiter // signup + login
 	mailLim *limiter // verify, resend, reset
+	errLim  *limiter // client error reports
 	writeMu sync.Mutex
 	dummy   string
 }
@@ -47,7 +49,7 @@ func newServer(st *store, cfg config, m sender) *server {
 	if err != nil {
 		panic(err)
 	}
-	return &server{st: st, cfg: cfg, mail: m, authLim: newLimiter(), mailLim: newLimiter(), dummy: dummy}
+	return &server{st: st, cfg: cfg, mail: m, authLim: newLimiter(), mailLim: newLimiter(), errLim: newLimiter(), dummy: dummy}
 }
 
 func (s *server) routes() http.Handler {
@@ -70,6 +72,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/v1/projects/{id}/share", s.withSession(s.share))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/share", s.withSession(s.unshare))
 	mux.HandleFunc("GET /api/v1/shared/{token}", s.shared)
+	mux.HandleFunc("POST /api/v1/client-errors", s.limited(s.errLim, s.clientError))
 	return mux
 }
 
@@ -399,6 +402,30 @@ func (s *server) reset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(204)
+}
+
+// ---- client errors
+
+// clientError logs a browser error report. No session or CSRF: it only writes a log line, and
+// decode's JSON content-type check already keeps plain cross-site form posts out.
+func (s *server) clientError(w http.ResponseWriter, r *http.Request) {
+	var in struct{ Message, Stack, URL string }
+	if !decode(w, r, maxErrorBody, &in) {
+		return
+	}
+	slog.Warn("client error", "message", truncate(in.Message, 500), "stack", truncate(in.Stack, 2000), "url", truncate(in.URL, 300))
+	w.WriteHeader(204)
+}
+
+// truncate cuts s to at most n bytes without splitting a UTF-8 character.
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n]
 }
 
 // ---- projects

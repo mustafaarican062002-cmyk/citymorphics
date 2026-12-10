@@ -10,3 +10,4 @@ work/
 Thumbs.db
 deploy/data/
 server/data/
+deploy/backup.env

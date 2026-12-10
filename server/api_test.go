@@ -308,3 +308,26 @@ func TestDeleteAccountRemovesEverything(t *testing.T) {
 		t.Fatal("projects left")
 	}
 }
+
+func TestClientErrors(t *testing.T) {
+	e := newEnv(t, "", logMail{})
+	if w := e.do("POST", "/api/v1/client-errors", `{"message":"boom","stack":"at x","url":"https://city.test/"}`, nil); w.Code != 204 {
+		t.Fatalf("valid %d %s", w.Code, w.Body)
+	}
+	if w := e.do("POST", "/api/v1/client-errors", `{"message":`, nil); w.Code != 400 {
+		t.Fatalf("bad json %d", w.Code)
+	}
+	if w := e.do("POST", "/api/v1/client-errors", `{"message":"`+strings.Repeat("x", maxErrorBody)+`"}`, nil); w.Code != 413 {
+		t.Fatalf("too large %d", w.Code)
+	}
+	var w *httptest.ResponseRecorder
+	for range limitMax {
+		w = e.do("POST", "/api/v1/client-errors", `{}`, nil)
+	}
+	if w.Code != 429 {
+		t.Fatalf("rate limit %d", w.Code)
+	}
+	if got := truncate("aç", 2); got != "a" {
+		t.Fatalf("truncate split a rune: %q", got)
+	}
+}
