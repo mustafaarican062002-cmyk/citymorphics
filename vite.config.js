@@ -45,7 +45,8 @@ export default defineConfig({
         secure: true,
         rewrite: (path) => path.replace(/^\/worldpop/, ''),
       },
-      '/overpass': {
+      // Anchored: a plain '/overpass' prefix would also catch /overpass-kumi and the other fallbacks.
+      '^/overpass$': {
         target: 'https://maps.vk.com',
         changeOrigin: true,
         secure: true,
@@ -61,6 +62,13 @@ export default defineConfig({
       },
       '/overpass-kumi': {
         target: 'https://overpass.kumi.systems',
+        changeOrigin: true,
+        secure: true,
+        headers: { 'User-Agent': 'CityMorphics/2.0 (open-source urban-planning prototype)' },
+        rewrite: () => '/api/interpreter',
+      },
+      '/overpass-coffee': {
+        target: 'https://overpass.private.coffee',
         changeOrigin: true,
         secure: true,
         headers: { 'User-Agent': 'CityMorphics/2.0 (open-source urban-planning prototype)' },

@@ -1,6 +1,6 @@
-// Public Overpass servers are often at capacity, so keep fallbacks. Kumi first: in Dec 2026 the VK mirror
-// answered 504 to every query and overpass-api.de swung between 502 and 37 s replies.
-export const OVERPASS_ENDPOINTS = ['/overpass-kumi', '/overpass-alt', '/overpass'];
+// Public Overpass servers are often at capacity, so keep fallbacks. In Dec 2026 the VK mirror answered 504
+// to every query, overpass-api.de swung between 502 and 40 s replies, and Kumi sometimes hung for 60 s.
+export const OVERPASS_ENDPOINTS = ['/overpass-kumi', '/overpass-coffee', '/overpass-alt', '/overpass'];
 let preferredEndpoint = 0; // the endpoint that answered last is tried first next time
 const MAX_OSM_AREA_KM2 = 5;
 
