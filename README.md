@@ -2,6 +2,16 @@
 
 A browser-based urban planning workspace for exploring urban form, comparing study areas, and discovering open geospatial data. Version 2.0 refreshes the workspace UI and introduces a single source catalogue with clear coverage, date, resolution, access, licensing, integration status, and limitations for each listed dataset.
 
+## What's new in 2.0.0
+
+- A redesigned workspace with dedicated map, opportunity-analysis, and data-catalogue views.
+- A source catalogue that explains dataset coverage, resolution, access, licensing, connection status, and limitations.
+- Reusable analysis recipes, heat and renewable-energy potential layers, and expanded source metadata.
+- Population age-profile visualizations and expanded WorldPop and OpenStreetMap data handling.
+- Additional source-level checks for the new catalogue, analysis recipes, and population data flows.
+
+See [CHANGELOG.md](CHANGELOG.md) for the release summary.
+
 ## Technology decisions
 
 - **Vite + React**: small, fast local web app with a clear component entry point.
