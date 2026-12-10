@@ -14,7 +14,7 @@
 On the workstation (from the repo root):
 
 ```sh
-git archive --format=tar.gz HEAD -o citymorphics.tgz
+git -c core.autocrlf=false archive --format=tar.gz HEAD -o citymorphics.tgz
 npm ci && npm run build && tar -czf city-dist.tgz -C dist .
 scp citymorphics.tgz city-dist.tgz hostlab:/tmp/
 ```
