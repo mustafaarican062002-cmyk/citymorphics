@@ -272,7 +272,7 @@ select.input { padding-right: 28px; }
 .air-quality-readout > small { color: var(--muted); }
 .air-quality-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
 .air-quality-values span { display: grid; gap: 2px; }
-.air-quality-values small { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.air-quality-values small { color: var(--muted); font-size: 11px; }
 .air-quality-values strong { font-family: var(--mono); font-size: 14px; font-weight: 550; }
 .air-quality-values i { font-style: normal; font-size: 11px; color: var(--muted); }
 .dem-summary { display: grid; gap: 10px; }
