@@ -7,7 +7,7 @@
 - Static app: `/var/www/city.rustapi.cloud` (the `dist/` of `npm run build`).
 - API: `/opt/citymorphics`, `docker compose -f deploy/docker-compose.yml`. Data (SQLite + gzipped projects) in `deploy/data/`, secrets in `deploy/.env` (never committed).
 - nginx: `deploy/nginx-city.rustapi.cloud.conf`, uses the `*.rustapi.cloud` wildcard certificate. Its data-source proxies mirror `vite.config.js`: change both together.
-- nginx cache: the Microsoft building downloads (`/microsoft-data*`, dated and immutable, kept 30 days) and `/neighborhood-data/` (1 day) are cached in `/var/cache/nginx/city`, at most 1 GB. nginx creates that directory itself as long as `/var/cache/nginx` exists (it does once the nginx package is installed). Responses carry `X-Cache-Status: MISS|HIT|...`. Purge: `find /var/cache/nginx/city -type f -delete` (no restart needed: nginx treats a missing cache file as a miss). Overpass, WorldPop and OpenAQ (POST, per-query or task polling) are not cached.
+- nginx cache: the Microsoft building downloads (`/microsoft-data*`, dated and immutable, kept 30 days) and `/neighborhood-data/` (1 day) are cached in `/var/cache/nginx/city`, at most 1 GB. Create it once before `nginx -t`: `install -d -o www-data -m 750 /var/cache/nginx/city` (hostlab had no `/var/cache/nginx`). Responses carry `X-Cache-Status: MISS|HIT|...`. Purge: `find /var/cache/nginx/city -type f -delete` (no restart needed: nginx treats a missing cache file as a miss). Overpass, WorldPop and OpenAQ (POST, per-query or task polling) are not cached.
 - DNS: `city.rustapi.cloud` already resolves to hostlab (31.210.42.139).
 
 ## First deploy
