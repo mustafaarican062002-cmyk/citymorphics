@@ -1,4 +1,4 @@
-const AIR_QUALITY_API = '/open-meteo-air';
+const AIR_QUALITY_API = 'https://air-quality-api.open-meteo.com/v1/air-quality'; // CORS-enabled; hostlab cannot reach Open-Meteo, so no server proxy
 
 function getRing(feature) {
   const geometry = feature?.geometry;

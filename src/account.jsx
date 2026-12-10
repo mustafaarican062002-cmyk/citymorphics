@@ -16,7 +16,7 @@ function Privacy() {
     <p><b>Ne saklanır:</b> e-posta adresiniz, şifrenizin geri çevrilemez özeti (argon2id), hesabınıza kaydettiğiniz projeler (yüklediğiniz katmanlar, çizdiğiniz alanlar, analiz sonuçları) ve açtığınız paylaşım linkleri. Giriş yapmadan kullandığınızda hiçbir şey saklanmaz; veriler tarayıcınızda kalır.</p>
     <p><b>Neden:</b> yalnızca hesabınızı ve projelerinizi size sunmak için. Veriler satılmaz, reklam için kullanılmaz.</p>
     <p><b>Kim görür:</b> projeleriniz yalnız size açıktır. Bir proje için paylaşım linki açarsanız, linki bilen herkes o projeyi salt okunur görebilir. Paylaşımı kapattığınızda link çalışmaz.</p>
-    <p><b>Veri kaynakları:</b> Microsoft, WorldPop, OpenStreetMap/Overpass, Copernicus ve Open-Meteo istekleri sunucumuz üzerinden iletilir. Bu istekler, çalışma alanınızın konumunu ya da sınırını içerebilir.</p>
+    <p><b>Veri kaynakları:</b> Microsoft, WorldPop, OpenStreetMap/Overpass ve Copernicus istekleri sunucumuz üzerinden, Open-Meteo istekleri doğrudan tarayıcınızdan gider. Bu istekler çalışma alanınızın konumunu ya da sınırını içerebilir.</p>
     <p><b>Silme:</b> hesap menüsündeki "Hesabı sil" seçeneği hesabınızı ve tüm projelerinizi hemen siler. Silinen veriler sunucu yedeklerinde en çok 7 gün daha kalır, sonra yedeklerden de kalkar.</p>
   </div>;
 }

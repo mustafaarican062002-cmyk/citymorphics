@@ -66,12 +66,6 @@ export default defineConfig({
         secure: true,
         rewrite: path => path.replace(/^\/copernicus-imperviousness/, '/geoserver/nvlcc_2024/wms'),
       },
-      '/open-meteo-air': {
-        target: 'https://air-quality-api.open-meteo.com',
-        changeOrigin: true,
-        secure: true,
-        rewrite: path => path.replace(/^\/open-meteo-air/, '/v1/air-quality'),
-      },
     },
   },
 });
