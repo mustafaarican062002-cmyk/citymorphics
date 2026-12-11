@@ -320,7 +320,8 @@ code {
   min-height: 0;
   background: #e5e9e6;
 }
-.map {
+/* MapLibre's own stylesheet loads after this one (separate chunk) and sets position: relative on the map. */
+.mapwrap > .map {
   position: absolute;
   inset: 0;
 }
@@ -1422,35 +1423,36 @@ select.input {
   color: var(--muted);
 }
 
-/* ---------- MapLibre ---------- */
-.maplibregl-map {
+/* ---------- MapLibre ----------
+   Scoped under .mapwrap: MapLibre's stylesheet is a separate chunk that loads after this file. */
+.mapwrap .maplibregl-map {
   font-family: var(--font);
   background: #e5e9e6;
 }
-.maplibregl-ctrl-attrib {
+.mapwrap .maplibregl-ctrl-attrib {
   font: 11px var(--font);
 }
-.maplibregl-ctrl-group {
+.mapwrap .maplibregl-ctrl-group {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-float);
   overflow: hidden;
 }
-.maplibregl-ctrl-group button {
+.mapwrap .maplibregl-ctrl-group button {
   width: 32px;
   height: 32px;
 }
-.maplibregl-ctrl-group button:hover {
+.mapwrap .maplibregl-ctrl-group button:hover {
   background-color: var(--surface-2);
 }
-.maplibregl-popup-content {
+.mapwrap .maplibregl-popup-content {
   padding: 10px 12px;
   border-radius: var(--radius);
   box-shadow: var(--shadow-float);
   font: 12px/1.55 var(--font);
   color: var(--ink-2);
 }
-.maplibregl-popup-content strong {
+.mapwrap .maplibregl-popup-content strong {
   display: block;
   margin-bottom: 4px;
   color: var(--ink);
@@ -1987,7 +1989,7 @@ select.input {
   .status-sources {
     display: none;
   }
-  .maplibregl-ctrl-bottom-right {
+  .mapwrap .maplibregl-ctrl-bottom-right {
     top: 0;
     bottom: auto;
   }
