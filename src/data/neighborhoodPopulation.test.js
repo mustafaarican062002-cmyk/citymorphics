@@ -8,7 +8,7 @@ describe('TÜİK neighborhood population layer', () => {
   });
 
   it('creates quantile breaks from valid neighborhood densities', () => {
-    const features = [1, 2, 3, 4, 5].map(km2 => ({ properties: { n: km2 * km2 * 100, km2 } }));
+    const features = [1, 2, 3, 4, 5].map((km2) => ({ properties: { n: km2 * km2 * 100, km2 } }));
     expect(getDensityBreaks(features)).toEqual([100, 200, 300, 400]);
   });
 });

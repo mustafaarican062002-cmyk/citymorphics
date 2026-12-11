@@ -7,11 +7,13 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@ngageoint/geopackage": "^4.2.6",
-    "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.1",
     "polygon-clipping": "^0.15.7",
     "proj4": "^2.15.0",
     "react": "^19.0.0",
@@ -19,7 +21,7 @@
     "sql.js": "^1.13.0"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.16",
+    "prettier": "^3.10.2",
     "vite": "^6.1.0",
     "vitest": "^4.1.12"
   }

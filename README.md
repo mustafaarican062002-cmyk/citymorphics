@@ -15,11 +15,11 @@ See [CHANGELOG.md](CHANGELOG.md) for the release summary.
 ## Technology decisions
 
 - **Vite + React**: small, fast local web app with a clear component entry point.
-- **Leaflet + OpenStreetMap/CARTO basemap**: familiar interactive web map; internet is needed for map tiles.
+- **MapLibre GL + OpenFreeMap vector basemap** (OpenStreetMap data): WebGL map that stays smooth with thousands of footprints; internet is needed for map tiles.
 - **GeoJSON**: native browser parsing.
 - **GeoPackage**: browser-side reading through `@ngageoint/geopackage`; vector feature tables are imported as a single layer. This is supported in the MVP, not deferred.
 - **Analysis**: pure JavaScript modules, separated from the UI; outputs are stored as `kind: result`, while imported files are `kind: user`.
-- **Session storage model**: files stay in browser memory and are not uploaded to a server. Persistence/authentication are out of scope.
+- **Session storage model**: without an account, files stay in browser memory and are not uploaded to a server. Signed-in users can save projects to their account and open a read-only share link (`/p/<token>`); see `server/` (Go + SQLite) and `deploy/README.md`. Live at https://city.rustapi.cloud.
 
 ## MVP scope
 
@@ -31,7 +31,7 @@ Building Density counts features carrying a non-empty `building` property that i
 
 Microsoft Global ML Building Footprints is queried by the study-area LOD 9 quadkeys for Turkey. The selected gzip GeoJSONL tiles are downloaded and clipped to the area. The Vite development server proxies requests through `/microsoft-data` to avoid browser cross-origin blocking. The dataset is licensed under CDLA Permissive 2.0; coverage and imagery vintage vary by location.
 
-OpenStreetMap context and transit are requested by bounding box through two Overpass endpoints, with a 5 km² limit and a 12,000-element cap. Transit results include mapped stops and route-relation member geometries; they are not a GTFS timetable or a guarantee of complete route coverage. Coverage varies and OSM attribution must remain visible. Copernicus Imperviousness Density 2024 and Impervious Built-Up 2024 are WMS overlays above the OSM basemap; they do not replace it and currently do not calculate pixel statistics for the selected polygon. Tree Cover Density and Urban Atlas 2021 are listed with official product links but their interactive map connectors are not yet implemented. The air-quality catalog uses the no-key Open-Meteo Air Quality API backed by CAMS. It is a model estimate at one grid cell near the area centre (roughly 11 km over Europe), not a physical monitoring station or a block-level measurement. Attribution is required. OpenAQ station readings remain a possible follow-up connector and require a personal API key.
+OpenStreetMap context and transit are requested by bounding box through public Overpass servers (Kumi Systems, private.coffee, overpass-api.de, then the VK Maps mirror; the last server that answered is tried first), with a 5 km² limit and a 12,000-element cap. Transit results include mapped stops and route-relation member geometries; they are not a GTFS timetable or a guarantee of complete route coverage. Coverage varies and OSM attribution must remain visible. Copernicus Imperviousness Density 2024 and Impervious Built-Up 2024 are WMS overlays above the OSM basemap; they do not replace it and currently do not calculate pixel statistics for the selected polygon. Tree Cover Density and Urban Atlas 2021 are listed with official product links but their interactive map connectors are not yet implemented. The air-quality catalog uses the no-key Open-Meteo Air Quality API backed by CAMS. It is a model estimate at one grid cell near the area centre (roughly 11 km over Europe), not a physical monitoring station or a block-level measurement. Attribution is required. OpenAQ station readings remain a possible follow-up connector and require a personal API key.
 
 <img width="1903" height="693" alt="BuildingFootprints" src="https://github.com/user-attachments/assets/45e73bac-6610-469b-bbb3-01c21410a890" />
 
@@ -53,6 +53,7 @@ Neighborhood population totals are from TÜİK ADNKS 2025; the matching neighbor
 2. Run `npm install` in this directory.
 3. Run `npm run dev` and open the local URL Vite prints.
 4. Run `npm test` for the source-module checks, and `npm run build` to create the production bundle.
+5. Accounts and saved projects need the API: `cd server && go run .` (Go 1.26; listens on 127.0.0.1:8797, data in `server/data/`). Vite proxies `/api` to it. Use `CITY_PUBLIC_URL=http://localhost:5173` locally so cookies work without HTTPS. `go test ./...` runs its checks.
 <img width="1890" height="898" alt="Mobility1" src="https://github.com/user-attachments/assets/90cb0556-5cba-41f9-8183-da9d9964ccb9" />
 
 On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution policy blocks the npm PowerShell wrapper.

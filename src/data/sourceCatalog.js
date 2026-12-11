@@ -8,7 +8,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CDLA Permissive 2.0',
     integration: 'connector',
     url: 'https://github.com/microsoft/GlobalMLBuildingFootprints',
-    caveat: 'Machine-learning detections are indicative. Height and confidence are null when not measured; 3D extrusion must use only measured heights and clearly distinguish missing coverage. Verify planning decisions against authoritative local data.',
+    caveat:
+      'Machine-learning detections are indicative. Height and confidence are null when not measured; 3D extrusion must use only measured heights and clearly distinguish missing coverage. Verify planning decisions against authoritative local data.',
   },
   'worldpop-profile': {
     provider: 'WorldPop Global2',
@@ -30,7 +31,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CC BY 4.0',
     integration: 'connector',
     url: 'https://api.worldpop.org/v3/documentation',
-    caveat: 'Modeled population trends, not observed census time series; projections in later years are not measurements.',
+    caveat:
+      'Modeled population trends, not observed census time series; projections in later years are not measurements.',
   },
   'open-meteo-weather': {
     provider: 'Open-Meteo · global weather models',
@@ -63,7 +65,8 @@ export const sourceCatalog = Object.freeze({
     license: 'TÜİK publication terms; retain source attribution',
     integration: 'connector',
     url: 'https://data.tuik.gov.tr/tr/press/57942',
-    caveat: 'The app reads a user-selected CSV locally. TÜİK SES combines household income, education and occupation; it is not an income-only measure and must not be inferred for neighborhoods or custom polygons.',
+    caveat:
+      'The app reads a user-selected CSV locally. TÜİK SES combines household income, education and occupation; it is not an income-only measure and must not be inferred for neighborhoods or custom polygons.',
   },
   'openstreetmap-context': {
     provider: 'OpenStreetMap via Overpass API',
@@ -85,7 +88,8 @@ export const sourceCatalog = Object.freeze({
     license: 'ODbL 1.0; attribution required',
     integration: 'connector',
     url: 'https://www.openstreetmap.org/copyright',
-    caveat: 'Community mapping is incomplete and does not report available grid capacity or verified generation. Treat missing features as unknown, not as zero.',
+    caveat:
+      'Community mapping is incomplete and does not report available grid capacity or verified generation. Treat missing features as unknown, not as zero.',
   },
   'global-solar-atlas': {
     provider: 'Global Solar Atlas · World Bank / ESMAP / Solargis',
@@ -96,7 +100,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CC BY 4.0; attribution required',
     integration: 'catalog',
     url: 'https://globalsolaratlas.info/support/data-outputs',
-    caveat: 'Raster access and zonal statistics are not connected in this MVP. PV output is regional screening, not roof-specific production or an engineering estimate.',
+    caveat:
+      'Raster access and zonal statistics are not connected in this MVP. PV output is regional screening, not roof-specific production or an engineering estimate.',
   },
   'open-meteo-renewable-profile': {
     provider: 'Open-Meteo Historical Weather API · ERA5',
@@ -107,7 +112,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CC BY 4.0; attribution required',
     integration: 'connector',
     url: 'https://open-meteo.com/en/docs/historical-weather-api',
-    caveat: 'Solar GHI and 100 m wind are reanalysis estimates from the grid cell nearest the polygon centre. They are not polygon averages, roof-level output, measured site wind, or project generation/feasibility estimates.',
+    caveat:
+      'Solar GHI and 100 m wind are reanalysis estimates from the grid cell nearest the polygon centre. They are not polygon averages, roof-level output, measured site wind, or project generation/feasibility estimates.',
   },
   'global-wind-atlas': {
     provider: 'Global Wind Atlas · DTU / World Bank / ESMAP',
@@ -118,7 +124,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CC BY 4.0 except where a layer states otherwise',
     integration: 'catalog',
     url: 'https://globalwindatlas.info/en/download/gis-files',
-    caveat: 'Wind resource maps support initial screening only. Turbulence, extreme loads, grid access, land constraints and on-site measurement need separate assessment.',
+    caveat:
+      'Wind resource maps support initial screening only. Turbulence, extreme loads, grid access, land constraints and on-site measurement need separate assessment.',
   },
   'irena-global-atlas': {
     provider: 'IRENA Global Atlas for Renewable Energy',
@@ -129,7 +136,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Layer-specific terms; verify provider rights before reuse',
     integration: 'catalog',
     url: 'https://globalatlas.irena.org/',
-    caveat: 'Aggregates solar, wind, bioenergy, geothermal, hydropower, marine and supporting data, but does not provide one uniform global layer or common resolution. Atlas terms restrict use to personal/internal business purposes unless otherwise authorized.',
+    caveat:
+      'Aggregates solar, wind, bioenergy, geothermal, hydropower, marine and supporting data, but does not provide one uniform global layer or common resolution. Atlas terms restrict use to personal/internal business purposes unless otherwise authorized.',
   },
   'gaez-v5-bioenergy': {
     provider: 'FAO / IIASA Global Agro-Ecological Zones v5',
@@ -140,7 +148,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Check the selected layer’s reuse terms and attribution',
     integration: 'catalog',
     url: 'https://www.fao.org/gaez/en/',
-    caveat: 'Crop suitability and biomass yield are modeled agricultural indicators, not available feedstock or delivered energy. Keep food, water, land-use and biodiversity trade-offs visible.',
+    caveat:
+      'Crop suitability and biomass yield are modeled agricultural indicators, not available feedstock or delivered energy. Keep food, water, land-use and biodiversity trade-offs visible.',
   },
   'copernicus-imperviousness-2024': {
     provider: 'Copernicus Land Monitoring Service',
@@ -206,7 +215,8 @@ export const sourceCatalog = Object.freeze({
     license: 'ODbL 1.0; attribution required',
     integration: 'connector',
     url: 'https://www.openstreetmap.org/copyright',
-    caveat: 'Shows mapped stops and route segments only. It does not provide timetables or guarantee complete route coverage; confirm important findings with the local transport agency.',
+    caveat:
+      'Shows mapped stops and route segments only. It does not provide timetables or guarantee complete route coverage; confirm important findings with the local transport agency.',
   },
   'dem-elevation': {
     provider: 'Copernicus DEM GLO-90 · Open-Meteo Elevation API',
@@ -217,7 +227,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Copernicus GLO-90 free license; attribution required',
     integration: 'connector',
     url: 'https://open-meteo.com/en/docs/elevation-api',
-    caveat: 'Samples are interpolated from the 90 m grid. The result supports neighborhood-scale context, not parcel design or engineering. Open-Meteo and Copernicus attribution is required.',
+    caveat:
+      'Samples are interpolated from the 90 m grid. The result supports neighborhood-scale context, not parcel design or engineering. Open-Meteo and Copernicus attribution is required.',
   },
   'abb-gathering-places': {
     provider: 'Ankara Metropolitan Municipality',
@@ -250,7 +261,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Open/free reuse with source acknowledgement',
     integration: 'catalog',
     url: 'https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php',
-    caveat: 'Built-up surface is an area grid, not a building count; estimates/projections and observed epochs must stay distinct.',
+    caveat:
+      'Built-up surface is an area grid, not a building count; estimates/projections and observed epochs must stay distinct.',
   },
   'ghsl-ucdb': {
     provider: 'European Commission Joint Research Centre · GHSL',
@@ -261,7 +273,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Open/free reuse with source acknowledgement; verify product terms',
     integration: 'catalog',
     url: 'https://human-settlement.emergency.copernicus.eu/ucdb2024Overview.php',
-    caveat: 'City-scale context, not neighborhood or parcel data. The app must preserve each indicator’s year and geographic unit.',
+    caveat:
+      'City-scale context, not neighborhood or parcel data. The app must preserve each indicator’s year and geographic unit.',
   },
   'ghsl-obat': {
     provider: 'European Commission Joint Research Centre · GHSL',
@@ -272,7 +285,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Check GHSL and upstream footprint terms; attribution required',
     integration: 'catalog',
     url: 'https://doi.org/10.2905/JRC.9ZB4R6G',
-    caveat: 'Attributes are modeled/derived and time-stamped; align identifiers and geometry with the footprint source before analysis.',
+    caveat:
+      'Attributes are modeled/derived and time-stamped; align identifiers and geometry with the footprint source before analysis.',
   },
   'microsoft-building-density-height': {
     provider: 'Microsoft Global Building Density & Height',
@@ -283,7 +297,8 @@ export const sourceCatalog = Object.freeze({
     license: 'CDLA Permissive 2.0',
     integration: 'catalog',
     url: 'https://github.com/microsoft/buildings',
-    caveat: 'Quarterly change products are not global. Raster density complements footprints; it is not a count of individual buildings.',
+    caveat:
+      'Quarterly change products are not global. Raster density complements footprints; it is not a count of individual buildings.',
   },
   'global-building-atlas': {
     provider: 'GlobalBuildingAtlas · Zhu-Xlab',
@@ -294,7 +309,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Mixed: polygon parts include ODbL and CC BY-NC 4.0; check each component',
     integration: 'catalog',
     url: 'https://github.com/zhu-xlab/GlobalBuildingAtlas',
-    caveat: 'Some height/model components are non-commercial only. Do not use those parts in a commercial deployment without separate rights.',
+    caveat:
+      'Some height/model components are non-commercial only. Do not use those parts in a commercial deployment without separate rights.',
   },
   'nasa-black-marble': {
     provider: 'NASA VIIRS Black Marble',
@@ -305,7 +321,8 @@ export const sourceCatalog = Object.freeze({
     license: 'NASA data use and citation guidance',
     integration: 'catalog',
     url: 'https://blackmarble.gsfc.nasa.gov/',
-    caveat: 'Nighttime radiance is a proxy for human activity, not a direct measure of income, GDP or electricity access.',
+    caveat:
+      'Nighttime radiance is a proxy for human activity, not a direct measure of income, GDP or electricity access.',
   },
   'global-canopy-height': {
     provider: 'ETH Zurich · Global Canopy Height',
@@ -316,7 +333,8 @@ export const sourceCatalog = Object.freeze({
     license: 'See dataset record and attribution terms',
     integration: 'catalog',
     url: 'https://www.research-collection.ethz.ch/entities/researchdata/2ecca65c-bc7b-4e72-9b62-534d606a062e',
-    caveat: 'Baseline is from 2020; tree canopy height is not the same as street-level shade or public green-space access.',
+    caveat:
+      'Baseline is from 2020; tree canopy height is not the same as street-level shade or public green-space access.',
   },
   'global-flood-database': {
     provider: 'Cloud to Street · Dartmouth Flood Observatory · Global Flood Database',
@@ -327,7 +345,8 @@ export const sourceCatalog = Object.freeze({
     license: 'Check provider terms for redistributed outputs',
     integration: 'catalog',
     url: 'https://developers.google.com/earth-engine/datasets/catalog/GLOBAL_FLOOD_DB_MODIS_EVENTS_V1',
-    caveat: 'Historical observed events, not a current forecast. CityMorphics currently analyzes a user-imported flood polygon; direct Earth Engine access is not connected.',
+    caveat:
+      'Historical observed events, not a current forecast. CityMorphics currently analyzes a user-imported flood polygon; direct Earth Engine access is not connected.',
   },
 });
 

@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: CityMorphics",
+  "extensions": {
+    "colorMeta": {
+      "rail": {
+        "role": "primary",
+        "displayName": "Forest Chrome",
+        "canonical": "#10241d",
+        "tonalRamp": ["#0b1914", "#10241d", "#1a3329", "#24443a", "#596762", "#9aa3a0", "#d9dcdb", "#f1f3f2"]
+      },
+      "rail-hover": {
+        "role": "primary",
+        "displayName": "Chrome Hover",
+        "canonical": "#1a3329",
+        "tonalRamp": ["#162b23", "#344a41", "#556861", "#778680", "#98a39f", "#b9c1be", "#d8dcdb", "#f1f3f2"]
+      },
+      "rail-active": {
+        "role": "primary",
+        "displayName": "Chrome Active",
+        "canonical": "#24443a",
+        "tonalRamp": ["#172b25", "#2d4c42", "#506961", "#728780", "#95a49f", "#b7c2be", "#d7dddb", "#f1f3f2"]
+      },
+      "rail-ink": {
+        "role": "primary",
+        "displayName": "Chrome Ink",
+        "canonical": "#b9cec3",
+        "tonalRamp": ["#232725", "#3f4743", "#5c6661", "#78857e", "#94a59c", "#b0c4ba", "#d1dfd8", "#eff3f1"]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Survey Lime",
+        "canonical": "#d4e36b",
+        "tonalRamp": ["#262813", "#444922", "#626931", "#808941", "#9eaa50", "#bcca5f", "#d8e67a", "#f1f6d0"]
+      },
+      "accent-hover": {
+        "role": "secondary",
+        "displayName": "Survey Lime Light",
+        "canonical": "#e2ee8f",
+        "tonalRamp": ["#262818", "#44482b", "#62683e", "#818751", "#9fa764", "#bdc778", "#d9e489", "#f1f7c9"]
+      },
+      "study": {
+        "role": "tertiary",
+        "displayName": "Study Orange",
+        "canonical": "#df805e",
+        "tonalRamp": ["#3b2219", "#693c2c", "#985740", "#c77254", "#e39174", "#ecb5a1", "#f5d6ca", "#fbf0ec"]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "#eef1ef",
+        "tonalRamp": ["#262626", "#444545", "#636463", "#818281", "#9fa1a0", "#bdc0be", "#d9dcda", "#f0f3f1"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#454545", "#636363", "#828282", "#a1a1a1", "#bfbfbf", "#dbdbdb", "#f2f2f2"]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#f5f7f6",
+        "tonalRamp": ["#262626", "#444545", "#636463", "#818282", "#a0a1a0", "#bec0bf", "#dadcdb", "#f1f3f2"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e0e6e2",
+        "tonalRamp": ["#262726", "#444544", "#626462", "#808381", "#9ea29f", "#bcc1bd", "#d7ddd9", "#f0f3f1"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Firm Hairline",
+        "canonical": "#c9d2cc",
+        "tonalRamp": ["#252726", "#434644", "#606562", "#7e8480", "#9ca29e", "#b9c1bc", "#d6ddd9", "#f0f3f1"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#13201a",
+        "tonalRamp": ["#1d2924", "#3d4743", "#5d6662", "#7d8481", "#9da29f", "#bcc0be", "#dadcdb", "#f2f2f2"]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Two",
+        "canonical": "#3f4f47",
+        "tonalRamp": ["#202824", "#3a4941", "#596760", "#7a857f", "#9aa39f", "#bbc1be", "#d9dcdb", "#f1f3f2"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#5f6e66",
+        "tonalRamp": ["#222825", "#3e4742", "#59675f", "#79857e", "#9aa39e", "#bac1bd", "#d9dcda", "#f1f3f2"]
+      },
+      "green": {
+        "role": "neutral",
+        "displayName": "Field Green",
+        "canonical": "#2a6a52",
+        "tonalRamp": ["#122d23", "#20503e", "#35725b", "#5d8e7b", "#85a99c", "#acc5bc", "#d1dfd9", "#eef3f2"]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#b0402a",
+        "tonalRamp": ["#4e1c13", "#8d3322", "#b64f3b", "#c57261", "#d39488", "#e1b7af", "#eed7d2", "#f9f1ef"]
+      },
+      "warn-bg": {
+        "role": "neutral",
+        "displayName": "Caution Paper",
+        "canonical": "#fff6d8",
+        "tonalRamp": ["#282622", "#47453d", "#676457", "#878272", "#a7a18d", "#c6bfa8", "#e4dcc1", "#fbf2d5"]
+      },
+      "warn-ink": {
+        "role": "neutral",
+        "displayName": "Caution Ink",
+        "canonical": "#5c4a08",
+        "tonalRamp": ["#302704", "#574608", "#74642c", "#8f8355", "#aaa17f", "#c6c0a8", "#dfdbcf", "#f4f2ee"]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Panel and dialog titles." },
+      "title": { "displayName": "Title", "purpose": "Section headings inside panels." },
+      "body": { "displayName": "Body", "purpose": "Base UI text; tabular numerals on by default." },
+      "label": { "displayName": "Label", "purpose": "Field labels above inputs." },
+      "rail-label": { "displayName": "Rail Label", "purpose": "Tool name under each rail icon." },
+      "figure": { "displayName": "Figure", "purpose": "Key statistic values and the live draw measurement." }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 4px 14px rgba(16, 36, 29, .14), 0 1px 3px rgba(16, 36, 29, .10)",
+        "purpose": "Floating map controls (legend, draw card, map notice, zoom bars, popups) and the account dropdown."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(16, 36, 29, .25)",
+        "purpose": "Account modal only; backdrop rgba(16, 36, 29, .45)."
+      },
+      { "name": "sheet", "value": "0 -10px 30px rgba(16, 36, 29, .18)", "purpose": "Mobile bottom-sheet panel only." },
+      {
+        "name": "segment-lift",
+        "value": "0 1px 2px rgba(16, 36, 29, .12)",
+        "purpose": "Active option in a segmented control."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.15s ease",
+        "purpose": "Background, border and color changes on buttons, rail items, chips and the dropzone."
+      },
+      { "name": "reduced", "value": "none", "purpose": "prefers-reduced-motion removes all transitions." }
+    ],
+    "breakpoints": [
+      { "name": "compact-chrome", "value": "1100px" },
+      { "name": "narrow-panel", "value": "860px" },
+      { "name": "mobile", "value": "680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Chrome Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Lime Save action; only in the dark top bar.",
+      "html": "<div class=\"ds-chrome\"><button class=\"ds-btn ds-btn-primary\">Save</button></div>",
+      "css": ".ds-chrome { background: var(--rail, #10241d); padding: 9px 12px; display: inline-flex; } .ds-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; font: 550 13px/1 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; } .ds-btn-primary { background: var(--accent, #d4e36b); color: var(--accent-ink, #10241d); } .ds-btn-primary:hover { background: var(--accent-hover, #e2ee8f); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #d4e36b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Panel Primary Button",
+      "kind": "button",
+      "refersTo": "button-panel-primary",
+      "description": "Primary action inside white panels, dialogs and the draw card.",
+      "html": "<button class=\"ds-btn-panel\">Start from Kızılay</button>",
+      "css": ".ds-btn-panel { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: var(--rail, #10241d); color: #fff; font: 550 13px/1 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease; } .ds-btn-panel:hover { background: var(--rail-active, #24443a); } .ds-btn-panel:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered Paper button for alternate actions and next-step links.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6.5 13 4l6 5.5-2 8.5-10 1.5-2-13Z\"/></svg>Draw a study area</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong, #c9d2cc); border-radius: 8px; background: var(--surface, #fff); color: var(--ink, #13201a); font: 550 13px/1 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; } .ds-btn-secondary:hover { background: var(--surface-2, #f5f7f6); border-color: #b7c2bb; } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet action; on the chrome it turns near-white.",
+      "html": "<button class=\"ds-btn-ghost\">Download</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2, #3f4f47); font: 550 13px/1 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, color .15s ease; } .ds-btn-ghost:hover { background: var(--surface-2, #f5f7f6); color: var(--ink, #13201a); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input on Paper with a Field Green focus ring.",
+      "html": "<label class=\"ds-field\"><span>Area name</span><input class=\"ds-input\" placeholder=\"Name this area\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 600 12px 'Public Sans', system-ui, sans-serif; color: var(--ink-2, #3f4f47); width: 260px; } .ds-input { min-height: 36px; padding: 7px 10px; border: 1px solid var(--line-strong, #c9d2cc); border-radius: 8px; background: var(--surface, #fff); color: var(--ink, #13201a); font: 400 14px 'Public Sans', system-ui, sans-serif; } .ds-input::placeholder { color: var(--muted, #5f6e66); } .ds-input:hover { border-color: #b7c2bb; } .ds-input:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 0; border-color: var(--focus, #2a6a52); }"
+    },
+    {
+      "name": "Tool Rail",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "Vertical green rail of icon-over-label tools; active item gets a lime icon.",
+      "html": "<nav class=\"ds-rail\"><button class=\"ds-rail-item\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 3 8l9 5 9-5-9-5Z\"/><path d=\"m3 13 9 5 9-5\"/><path d=\"m3 17.5 9 5 9-5\"/></svg><span>Layers</span></button><button class=\"ds-rail-item is-active\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6.5 13 4l6 5.5-2 8.5-10 1.5-2-13Z\"/></svg><span>Area</span></button><button class=\"ds-rail-item\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h16\"/><path d=\"M7 16.5V11\"/><path d=\"M12 16.5V6\"/><path d=\"M17 16.5v-3.5\"/></svg><span>Analysis</span></button></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 4px; width: 72px; padding: 10px 8px; background: var(--rail, #10241d); } .ds-rail-item { display: grid; justify-items: center; gap: 4px; padding: 9px 2px 7px; border: 0; border-radius: 8px; background: transparent; color: var(--rail-ink, #b9cec3); font: 500 11px 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, color .15s ease; } .ds-rail-item:hover { background: var(--rail-hover, #1a3329); color: #fff; } .ds-rail-item.is-active { background: var(--rail-active, #24443a); color: #fff; } .ds-rail-item.is-active svg { color: var(--accent, #d4e36b); } .ds-rail-item:focus-visible { outline: 2px solid var(--accent, #d4e36b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Theme Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill tabs that switch data themes; active fills Forest Chrome.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-active\">Buildings</button><button class=\"ds-chip\">Population</button><button class=\"ds-chip\">Mobility</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { min-height: 30px; padding: 0 11px; border: 1px solid var(--line-strong, #c9d2cc); border-radius: 999px; background: var(--surface, #fff); color: var(--ink-2, #3f4f47); font: 550 12px 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; } .ds-chip:hover { border-color: #b7c2bb; color: var(--ink, #13201a); } .ds-chip.is-active { background: var(--rail, #10241d); border-color: var(--rail, #10241d); color: #fff; } .ds-chip:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stat List",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Hairline-bordered indicator list; the key row is lime-tinted with a large Forest Chrome figure.",
+      "html": "<dl class=\"ds-stats\"><div class=\"is-key\"><dt>Building density</dt><dd>1,842 /km²</dd><small>Buildings per square kilometre</small></div><div><dt>Buildings</dt><dd>412</dd></div><div><dt>Coverage</dt><dd>—</dd><small>Requires footprints</small></div></dl>",
+      "css": ".ds-stats { display: grid; margin: 0; width: 320px; border: 1px solid var(--line, #e0e6e2); border-radius: 8px; background: var(--surface, #fff); overflow: hidden; font-family: 'Public Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-stats > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding: 10px 12px; border-top: 1px solid var(--line, #e0e6e2); } .ds-stats > div:first-child { border-top: 0; } .ds-stats dt { font-size: 13px; color: var(--ink-2, #3f4f47); } .ds-stats dd { margin: 0; font-size: 15px; font-weight: 550; text-align: right; color: var(--ink, #13201a); } .ds-stats small { grid-column: 1 / -1; color: var(--muted, #5f6e66); font-size: 11px; } .ds-stats .is-key { background: #f4f8e1; } .ds-stats .is-key dd { font-size: 18px; color: var(--rail, #10241d); }"
+    },
+    {
+      "name": "Scale-Bar Status Strip",
+      "kind": "custom",
+      "refersTo": "statusbar",
+      "description": "Signature 36px strip under the map: true scale bar, area, layer count, sources.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-scale\"><span class=\"ds-scalebar\"><i></i><i></i><i></i><i></i></span>200 m</span><button class=\"ds-status-area\"><b>Kızılay</b><span>1.24 km²</span></button><span class=\"ds-status-item\">3 layers visible</span><span class=\"ds-status-item ds-sources\">Microsoft Buildings · WorldPop</span></div>",
+      "css": ".ds-status { display: flex; align-items: center; gap: 14px; height: 36px; padding: 0 14px; background: var(--surface, #fff); border-top: 1px solid var(--line, #e0e6e2); font: 12px 'Public Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink-2, #3f4f47); } .ds-scale { display: inline-flex; align-items: center; gap: 8px; color: var(--ink, #13201a); } .ds-scalebar { display: inline-flex; height: 6px; border: 1px solid var(--ink, #13201a); } .ds-scalebar i { width: 14px; height: 100%; background: var(--surface, #fff); } .ds-scalebar i:nth-child(odd) { background: var(--ink, #13201a); } .ds-status-area { display: inline-flex; align-items: baseline; gap: 8px; padding: 3px 6px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: inherit; cursor: pointer; } .ds-status-area:hover { background: var(--surface-2, #f5f7f6); } .ds-status-area b { font-weight: 600; color: var(--ink, #13201a); } .ds-status-area:focus-visible { outline: 2px solid var(--focus, #2a6a52); outline-offset: 2px; } .ds-status-item::before { content: ''; display: inline-block; width: 1px; height: 12px; margin-right: 14px; vertical-align: -2px; background: var(--line-strong, #c9d2cc); } .ds-sources { color: var(--muted, #5f6e66); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Map Is the Desk",
+    "overview": "CityMorphics is a working tool, not a brochure. The city map fills every pixel the chrome does not need, and everything else is an instrument laid around it: a deep green top bar and tool rail, one white work panel, and a thin status strip along the map's bottom edge that reads like a cartographic scale bar. The register is the familiar SaaS app shell, played straight at the craft level of a serious map editor: dense, quiet, legible at a glance, with numbers that line up.\n\nColor is almost entirely structural. The green chrome frames, the cool grey ground recedes, white panels hold work, and a single lime accent marks the one action that matters in the chrome. Inside the map, the study area is drawn in warm orange because it has to survive on the light OpenFreeMap basemap. Depth is flat except where something genuinely floats over the map.",
+    "keyCharacteristics": [
+      "Map-first grid: 52 px top bar, 72 px rail, 360 px panel, map edge to edge, 36 px status strip.",
+      "One family (Public Sans, self-hosted) with tabular numerals everywhere; no monospace for figures.",
+      "One accent, lime, rationed to the chrome: the top-bar Save action and the active rail icon.",
+      "Flat surfaces with hairline borders; shadows only on controls that float above the map.",
+      "Authored 24-unit, 1.75-stroke SVG icons; no glyph or emoji icons."
+    ],
+    "rules": [
+      {
+        "name": "The Chrome-Only Lime Rule",
+        "body": "Lime appears in the dark chrome (top-bar Save, active rail icon, count badge, brandmark). Inside white panels, dialogs and the draw card, primary buttons are Forest Chrome with white text. Lime on white is never used.",
+        "section": "colors"
+      },
+      {
+        "name": "The Survives-the-Tiles Rule",
+        "body": "Anything drawn on the map in the product's own voice (study area, draw preview, handles, default point fills) is Study Orange, not the brand accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Public Sans with `font-variant-numeric: tabular-nums` set on the root carries all figures. The mono token aliases the UI font; columns align through tabular numerals, not a monospace face. (Inline `code` in method notes is the single exception.)",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels, headings and buttons are sentence case at normal tracking. No tracked uppercase labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Map Gets the Remainder Rule",
+        "body": "Chrome has fixed sizes (52 / 72 / 360 / 36); the map takes everything left, edge to edge, with no gutter or frame.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floats-Only Rule",
+        "body": "If it does not sit above the map or the page, it has no shadow. Docked panels and cards use a hairline instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the chrome sizes fixed (52px top bar, 72px rail, 360px panel, 36px status strip) and give the map the rest.",
+      "**Do** use Survey Lime only in the dark chrome; use Forest Chrome for primary buttons inside panels and dialogs.",
+      "**Do** draw the study area and the product's own map marks in Study Orange (#df805e).",
+      "**Do** set figures in Public Sans with tabular numerals, and show \"—\" for missing values, never zero.",
+      "**Do** use the authored 1.75-stroke SVG icon set at 16–20px in `currentColor`; add new icons to it on the same grid.",
+      "**Do** separate docked surfaces with tone and 1px hairlines, and keep 8px corners.",
+      "**Do** move the rail to the bottom and turn panels into a bottom sheet below 680px."
+    ],
+    "donts": [
+      "**Don't** put lime on white surfaces or use it for map drawing; it disappears on OSM tiles.",
+      "**Don't** introduce a monospace or second display face for numbers or headings.",
+      "**Don't** add eyebrow or kicker labels above headings, or number sections.",
+      "**Don't** use glyph or emoji characters as icons.",
+      "**Don't** shadow docked panels, cards or rows; shadows are for floating controls, the dialog and the mobile sheet only.",
+      "**Don't** add tracked uppercase labels."
+    ]
+  }
+}

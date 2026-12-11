@@ -5,16 +5,18 @@ export const kizilayStudyArea = {
   properties: {
     name: 'Kızılay · Ankara',
     boundaryType: 'editable study window',
-    source: 'CityMorphics demo extent'
+    source: 'CityMorphics demo extent',
   },
   geometry: {
     type: 'Polygon',
-    coordinates: [[
-      [32.849, 39.918],
-      [32.858, 39.918],
-      [32.858, 39.924],
-      [32.849, 39.924],
-      [32.849, 39.918]
-    ]]
-  }
+    coordinates: [
+      [
+        [32.849, 39.918],
+        [32.858, 39.918],
+        [32.858, 39.924],
+        [32.849, 39.924],
+        [32.849, 39.918],
+      ],
+    ],
+  },
 };
